@@ -162,8 +162,9 @@ min-height: 44px; padding: 8px 6px;
 border: none; border-radius: 8px;
 background: transparent; color: var(--ink-soft);
 cursor: pointer;
-display: inline-flex; align-items: center; justify-content: center;
+display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
 }
+.choice-btn .choice-note { font-size:.72rem; font-weight: 500; line-height: 1.3; opacity:.85;}
 .choice-btn.is-active { background: var(--accent); color: var(--accent-ink);}
 .choice-btn:active { transform: translateY(1px);}
 .field.hint { font-size:.8rem; color: var(--ink-soft); margin: 0 0 6px;}
@@ -501,7 +502,7 @@ margin-bottom: 16px;
 <div class="collapse-body" id="naruhikoBody" hidden>
 <div class="choice-group" role="radiogroup" aria-labelledby="h-naruhiko">
 <button type="button" class="choice-btn" data-naruhiko="NovelAI" role="radio" aria-checked="false">NovelAI</button>
-<button type="button" class="choice-btn" data-naruhiko="Pixai" role="radio" aria-checked="false">Pixai</button>
+<button type="button" class="choice-btn" data-naruhiko="Pixai" role="radio" aria-checked="false"><span>Pixai</span><span class="choice-note">※行為、性器弱め、足中心</span></button>
 </div>
 </div>
 </section>
