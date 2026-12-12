@@ -144,7 +144,7 @@ display: inline-flex; align-items: center; justify-content: center;
 .subfield label { font-size:.9rem;}
 
 .sex-block { border-top: 1px solid var(--line); padding-top: 14px; margin-bottom: 16px;}
-.sex-block h3 { font-size:.98rem; font-weight: 900; margin: 0 0 2px;}
+.sex-block h3 { font-size:.98rem; font-weight: 900; margin: 0 0 6px;}
 .sex-block > p.note { margin: 0 0 12px; font-size:.85rem; color: var(--ink-soft);}
 .choice-row { margin-bottom: 12px;}
 .choice-row .choice-label { display: block; font-weight: 700; font-size:.92rem; margin-bottom: 4px;}
@@ -441,9 +441,8 @@ margin-bottom: 16px;
 </div>
 
 <div class="sex-block">
-<h3>性的な表現</h3>
+<h3 id="label-sex-gate">性的な表現</h3>
 <div class="choice-row">
-<span class="choice-label" id="label-sex-gate">性的な表現</span>
 <div class="choice-group" role="radiogroup" aria-labelledby="label-sex-gate" data-choice="sexGate">
 <button type="button" class="choice-btn" data-value="有り" role="radio" aria-checked="false">有り</button>
 <button type="button" class="choice-btn" data-value="無し" role="radio" aria-checked="false">無し</button>
