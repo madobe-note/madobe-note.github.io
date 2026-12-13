@@ -494,13 +494,13 @@ margin-bottom: 16px;
 
 <section class="group collapsible" aria-labelledby="h-style">
 <button type="button" class="collapse-toggle" id="styleToggle" aria-expanded="false" aria-controls="styleBody">
-<span class="collapse-title"><span id="h-style">絵柄希望（ひつじ用）</span> <span class="tag" id="styleState">ひつじ用・タップで開く</span></span>
+<span class="collapse-title"><span id="h-style">ひつじへのリクエスト用</span> <span class="tag" id="styleState">タップで開く</span></span>
 <span class="collapse-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
 </button>
 <div class="collapse-body" id="styleBody" hidden>
-<p class="note">選ばなければVXPで生成します。<br />画像タップで大きくなります。</p>
-<p class="note">基本的にはなるひこが対応し、羊は気が向くと動きます。</p>
-<p class="note-caution">羊は相当気まぐれです。来たらラッキーくらいに思ってください。</p>
+<p class="note">ひつじに生成してほしい場合は、ここで絵柄を選んでください。<br />画像タップで大きくなります。</p>
+<p class="note">基本的にはなるひこが対応し、ひつじは希望がある場合に気が向くと動きます。</p>
+<p class="note-caution">ひつじは相当気まぐれです。来たらラッキーくらいに思ってください。</p>
 <p class="note"><strong>※discordへの投稿になります</strong></p>
 <div class="model-grid" id="modelGrid">
 <div class="model-group-label">アニメ系（アニマ）</div>
@@ -902,7 +902,7 @@ var open = styleToggle.getAttribute("aria-expanded") === "true";
 if (selectedModelLabel) {
 styleState.textContent = "選択中：" + selectedModelLabel;
 } else {
-styleState.textContent = open ? "ひつじ用・タップで閉じる" : "ひつじ用・タップで開く";
+styleState.textContent = open ? "タップで閉じる" : "タップで開く";
 }
 }
 
