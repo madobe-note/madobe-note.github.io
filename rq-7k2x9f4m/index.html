@@ -164,13 +164,6 @@ background: transparent; color: var(--ink-soft);
 cursor: pointer;
 display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
 }
-.choice-btn .choice-note { font-size:.72rem; font-weight: 500; line-height: 1.3; opacity:.85;}
-.choice-btn .choice-note.danger {
-font-size:.82rem; font-weight: 900; line-height: 1.45; opacity: 1;
-color: var(--danger); background: var(--surface);
-border: 1.5px solid var(--danger); border-radius: 8px;
-padding: 3px 8px; margin-top: 3px;
-}
 .choice-btn.is-active { background: var(--accent); color: var(--accent-ink);}
 .choice-btn:active { transform: translateY(1px);}
 .field.hint { font-size:.8rem; color: var(--ink-soft); margin: 0 0 6px;}
@@ -499,19 +492,6 @@ margin-bottom: 16px;
 </div>
 </section>
 
-<section class="group collapsible" aria-labelledby="h-naruhiko">
-<button type="button" class="collapse-toggle" id="naruhikoToggle" aria-expanded="false" aria-controls="naruhikoBody">
-<span class="collapse-title"><span id="h-naruhiko">絵柄希望（なるひこ用）</span> <span class="tag" id="naruhikoState">なるひこ用・タップで開く</span></span>
-<span class="collapse-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-</button>
-<div class="collapse-body" id="naruhikoBody" hidden>
-<div class="choice-group" role="radiogroup" aria-labelledby="h-naruhiko">
-<button type="button" class="choice-btn" data-naruhiko="NovelAI" role="radio" aria-checked="false">NovelAI</button>
-<button type="button" class="choice-btn" data-naruhiko="Pixai" role="radio" aria-checked="false"><span>Pixai</span><span class="choice-note danger">シンプルな足裏のみ<br />性表現不可</span></button>
-</div>
-</div>
-</section>
-
 <section class="group collapsible" aria-labelledby="h-style">
 <button type="button" class="collapse-toggle" id="styleToggle" aria-expanded="false" aria-controls="styleBody">
 <span class="collapse-title"><span id="h-style">絵柄希望（ひつじ用）</span> <span class="tag" id="styleState">ひつじ用・タップで開く</span></span>
@@ -734,7 +714,6 @@ var sexChoices = { sexGate: null, sexAct: null, nakadashi: null, bukkake: null, 
 var selectedModelKey = null;
 var selectedModelLabel = null;
 var selectedModelName = null;
-var naruhikoStyle = null;
 var els = {};
 Object.keys(ids).forEach(function (k) { els[k] = document.getElementById(ids[k]);});
 
@@ -764,7 +743,6 @@ lines = lines.concat([
 ]);
 var opt = [];
 if (selectedModelLabel) opt.push("■絵柄：" + selectedModelLabel + (selectedModelName ? "（" + selectedModelName + "）" : ""));
-if (naruhikoStyle) opt.push("■絵柄希望：" + naruhikoStyle);
 if (val("face")) opt.push("■表情：" + val("face"));
 if (val("ng")) opt.push("■NG：" + val("ng"));
 if (sexChoices.sexGate) opt.push("■性的な表現：" + sexChoices.sexGate);
@@ -908,44 +886,6 @@ choiceGroups.forEach(refreshChoiceGroup);
 updateSexDetail();
 }
 
-// 絵柄希望（なるひこ用）の折りたたみ
-var naruhikoToggle = document.getElementById("naruhikoToggle");
-var naruhikoBody = document.getElementById("naruhikoBody");
-var naruhikoState = document.getElementById("naruhikoState");
-naruhikoToggle.addEventListener("click", function () {
-var open = naruhikoToggle.getAttribute("aria-expanded") === "true";
-naruhikoToggle.setAttribute("aria-expanded", String(!open));
-naruhikoBody.hidden = open;
-refreshNaruhikoState();
-});
-function refreshNaruhikoState() {
-var open = naruhikoToggle.getAttribute("aria-expanded") === "true";
-if (naruhikoStyle) {
-naruhikoState.textContent = "選択中：" + naruhikoStyle;
-} else {
-naruhikoState.textContent = open ? "なるひこ用・タップで閉じる" : "なるひこ用・タップで開く";
-}
-}
-
-// 絵柄希望（なるひこ用）の選択（NovelAI／Pixaiのどちらか1つ、もう一度押すと解除）
-var naruhikoBtns = document.querySelectorAll("[data-naruhiko]");
-function refreshNaruhikoBtns() {
-naruhikoBtns.forEach(function (btn) {
-var active = btn.getAttribute("data-naruhiko") === naruhikoStyle;
-btn.classList.toggle("is-active", active);
-btn.setAttribute("aria-checked", String(active));
-});
-refreshNaruhikoState();
-}
-naruhikoBtns.forEach(function (btn) {
-btn.addEventListener("click", function () {
-var v = btn.getAttribute("data-naruhiko");
-naruhikoStyle = (naruhikoStyle === v) ? null : v;
-refreshNaruhikoBtns();
-render();
-});
-});
-
 // 絵柄一覧の折りたたみ
 var styleToggle = document.getElementById("styleToggle");
 var styleBody = document.getElementById("styleBody");
@@ -1066,8 +1006,6 @@ clearLabel.textContent = "オールクリア";
 Object.keys(els).forEach(function (k) { els[k].value = "";});
 resetSexChoices();
 clearModelSelection();
-naruhikoStyle = null;
-refreshNaruhikoBtns();
 setMode("copyright");
 showToast("全部クリアしました");
 });
