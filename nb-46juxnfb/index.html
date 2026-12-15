@@ -202,6 +202,29 @@
         .sub-box .chip[aria-pressed="true"] { color: #0b2b2a; }
       }
       .sock-tag { font-size: .68rem; font-weight: 700; color: var(--teal); background: var(--teal-soft); border-radius: 999px; padding: 2px 9px; }
+      .sock-note { font-size: .8rem; color: var(--sub); margin: 8px 2px 10px; }
+      .sock-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+      .toggle-chip {
+        flex: 1 1 150px; appearance: none; cursor: pointer; font: inherit;
+        font-size: .92rem; font-weight: 700; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 12px 14px; min-height: 50px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .toggle-chip .st { font-weight: 900; color: var(--sub); }
+      .toggle-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .toggle-chip[aria-pressed="true"] .st { color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .toggle-chip[aria-pressed="true"], .toggle-chip[aria-pressed="true"] .st { color: #0b2b2a; }
+      }
+      .build-box {
+        margin-top: 10px; border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 2px 12px 6px; background: var(--card);
+      }
+      .build-box > .fold-head .fold-title { font-size: .95rem; }
+      .build-box .chip { background: var(--card2); }
+      .build-box input[type="text"] { background: var(--card2); }
 
       .add-person {
         width: 100%; appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: 1rem;
@@ -432,36 +455,94 @@
         ["汗だく", "sweaty"], ["震え", "trembling"], ["よだれ", "drooling"]
       ];
 
-      /* 靴下ビルダー */
+      /* 靴下ビルダー（ベース／カバコ／左右違い） */
       var SOCK_LEN = [NONE,
-        ["フットカバー", "invisible foot cover socks"], ["ノーショウ", "no-show socks"],
-        ["アンクル", "ankle socks"], ["クルー", "crew socks"], ["ハイソックス", "kneehigh socks"],
-        ["サイハイ", "thighhigh socks"], ["タイツ", "tights"], ["パンスト", "pantyhose"],
+        ["フットカバー（甲が見える）", "invisible foot-cover socks"],
+        ["ノーショウ（くるぶし下）", "no-show socks"],
+        ["アンクル（くるぶし上）", "ankle socks"],
+        ["クルー", "crew socks"], ["ハイソックス", "knee-high socks"],
+        ["サイハイ", "thighhighs"], ["タイツ", "tights"], ["パンスト", "pantyhose"],
         ["素足", "barefoot"]
       ];
+      /* カバコ（重ね履きの上側）は短い丈だけ */
+      var COVER_LEN = [NONE, SOCK_LEN[1], SOCK_LEN[2], SOCK_LEN[3], SOCK_LEN[4]];
       var SOCK_COLOR = [NONE,
         ["白", "white", "#ffffff"], ["黒", "black", "#26262e"], ["グレー", "grey", "#9a9aa5"],
-        ["紺", "navy blue", "#2c3a6e"], ["水色", "light blue", "#a5d8f5"], ["ピンク", "pink", "#f5a8c0"],
-        ["赤", "red", "#d63b4a"], ["茶", "brown", "#8a5a3b"], ["ベージュ", "beige", "#e3d3b8"],
-        ["肌色", "skin-colored", "#f2c9a4"], ["紫", "purple", "#8a6fd6"], ["緑", "green", "#4da35e"]
+        ["紺", "navy blue", "#2c3a6e"], ["茶", "brown", "#8a5a3b"], ["ピンク", "pink", "#f5a8c0"],
+        ["赤", "red", "#d63b4a"], ["青", "blue", "#3a6fd8"], ["水色", "light blue", "#a5d8f5"],
+        ["緑", "green", "#4da35e"], ["黄色", "yellow", "#f2d24b"], ["紫", "purple", "#8a6fd6"],
+        ["ベージュ", "beige", "#e3d3b8"], ["肌色", "skin-colored", "#f2c9a4"],
+        ["オレンジ", "orange", "#f08a3c"], ["ワインレッド", "wine red", "#7e2438"]
+      ];
+      var COLOR2MODE = [
+        ["ボーダー（横縞）", "border"], ["つま先・かかと色違い", "toeheel"],
+        ["口ゴム色違い", "cuff"]
       ];
       var SOCK_PATTERN = [
-        ["無地", "plain"], ["ボーダー", "striped"], ["レース", "lace-trimmed"],
-        ["リブ編み", "ribbed"], ["透け", "sheer"], ["光沢", "glossy"], ["メッシュ", "mesh"],
-        ["ドット", "polka dot"], ["チェック", "plaid"], ["フリル", "frilled"],
-        ["リボン付き", "with ribbon"]
+        ["無地", "plain"], ["ボーダー", "striped"], ["水玉", "polka-dot"],
+        ["チェック", "plaid"], ["ストライプ（縦縞）", "vertical-striped"],
+        ["レース", "lace"], ["リブ編み", "ribbed"], ["ケーブル編み", "cable-knit"],
+        ["フリル", "frilled"], ["リボン付き", "ribbon-decorated"], ["猫耳", "cat-ear"],
+        ["ハート柄", "heart-patterned"], ["星柄", "star-patterned"], ["花柄", "floral"],
+        ["アーガイル", "argyle"], ["千鳥格子", "houndstooth"], ["透かし編み", "openwork-knit"]
+      ];
+      var SOCK_MATERIAL = [
+        ["綿", "cotton"], ["透け", "sheer"], ["光沢", "glossy"], ["マット", "matte"],
+        ["厚手（不透明）", "thick opaque"], ["薄手", "thin"], ["ふわふわ", "fluffy"],
+        ["網タイツ", "fishnet"], ["シルク", "silk"], ["ウール", "wool"],
+        ["ナイロン", "nylon"], ["ベロア", "velvet"]
+      ];
+      var SOCK_TRIM = [
+        ["レース縁", "lace trim"], ["フリル縁", "frilled trim"], ["リボン", "ribbon"],
+        ["ポンポン", "pom-poms"], ["鈴", "small bells"], ["チャーム", "charms"],
+        ["刺繍", "embroidery"], ["ワンポイント", "small embroidered motif"],
+        ["うさ耳", "bunny ears"]
+      ];
+      var SOCK_STATE = [
+        ["新品きれい", "clean"], ["蒸れ・蒸気", "steam"], ["汗", "sweaty"],
+        ["湿った", "damp"], ["汚れ（足裏）", "dirty"], ["破れ", "torn"],
+        ["ずり落ち", "slouching"], ["伸びてゆるい", "loose"], ["ほつれ", "frayed"],
+        ["つま先下げ", "toesdown"], ["指先まるまる", "curled"],
+        ["脱ぎかけ", "pull"], ["片方だけ脱いでる", "oneoff"]
       ];
       var SOCK_SOLE = [
-        ["足裏見せ", "show"], ["足裏アップ", "closeup"], ["蒸れ・蒸気", "steam"],
-        ["汗", "sweaty"], ["匂い", "smell"], ["足指の形が透ける", "toeshape"],
-        ["つま先を動かす", "wiggle"], ["脱ぎかけ", "pull"], ["片方だけ脱いでる", "oneoff"]
+        ["両足裏見せ", "show"], ["片足だけ足裏見せ", "one"], ["足裏アップ", "closeup"],
+        ["足裏を押し付ける", "press"], ["つま先見せ", "toes"], ["かかと見せ", "heel"],
+        ["足指の形が見える", "toeshape"], ["足指を動かす", "wiggle"], ["匂い", "smell"]
+      ];
+      var SOCK_STEAM = [NONE,
+        ["少し", "faint"], ["普通", "normal"], ["濃い", "thick"], ["もうもう", "dense"]
       ];
       var SHOE = [NONE,
         ["靴なし", "no shoes"], ["ローファー", "loafers"], ["スニーカー", "sneakers"],
         ["パンプス", "high heels"], ["ブーツ", "boots"], ["サンダル", "sandals"],
-        ["上履き", "uwabaki"], ["スリッパ", "slippers"]
+        ["ミュール", "mules"], ["上履き", "uwabaki"], ["スリッパ", "slippers"]
       ];
-      var SOCK_EMPH = [NONE, ["少し強く { }", "{"], ["強く {{ }}", "{{"]];
+      var SHOE_COLOR = SOCK_COLOR.filter(function (c) { return c[1] !== "skin-colored"; });
+      var SOCK_EMPH = [NONE,
+        ["{ }で1回強調", "{"], ["{{ }}で2回強調", "{{"],
+        ["数値1.2:: ::", "1.2"], ["数値1.5:: ::", "1.5"]
+      ];
+
+      /* 靴下1組分（ベース／カバコ／左右それぞれが持つ） */
+      function newSockBuild() {
+        return { len: "", lenFree: "", color: "", colorFree: "", color2: "", color2Free: "",
+          color2mode: "border", color2modeFree: "", pattern: [], patternFree: "",
+          material: [], materialFree: "", trim: [], trimFree: "", state: [], stateFree: "" };
+      }
+      var SOCK_BUILD_KEYS = ["base", "cover", "leftBase", "rightBase", "leftCover", "rightCover"];
+      var SOCK_PART_FIELDS = ["len", "color", "color2", "color2mode", "pattern", "material", "trim", "state"];
+      function sockBuildEmpty(b) {
+        return !b.len && !b.color && !b.color2 && !b.pattern.length && !b.material.length
+          && !b.trim.length && !b.state.length
+          && !cleanFree(b.lenFree) && !cleanFree(b.colorFree) && !cleanFree(b.color2Free)
+          && !cleanFree(b.patternFree) && !cleanFree(b.materialFree)
+          && !cleanFree(b.trimFree) && !cleanFree(b.stateFree);
+      }
+      function copySockBuild(dst, src) {
+        var c = JSON.parse(JSON.stringify(src));
+        Object.keys(c).forEach(function (k) { dst[k] = c[k]; });
+      }
 
       /* 男用 */
       var MALE_BODY = [NONE,
@@ -489,18 +570,31 @@
 
       /* ---------- 状態 ---------- */
       function newPerson(mainOpen) {
-        return {
+        var person = {
           gender: "f", name: "", title: "", outfit: "", outfitFree: "", expr: [], exprFree: "", free: "",
-          sock: { len: "", color: "", color2: "", color2mode: "border", pattern: [], sole: [], shoe: "", emphasis: "", free: "" },
+          sock: { asym: false, coverOn: false,
+            builds: { base: newSockBuild(), cover: newSockBuild(),
+              leftBase: newSockBuild(), rightBase: newSockBuild(),
+              leftCover: newSockBuild(), rightCover: newSockBuild() },
+            sole: [], soleFree: "", steam: "", steamFree: "",
+            shoe: "", shoeFree: "", shoeColor: "", shoeColorFree: "",
+            emphasis: "", emphasisFree: "", free: "" },
           male: { body: "", erect: "", size: "", state: "", free: "" },
           fold: {
             main: !!mainOpen, outfit: true, expr: false,
-            sock: true, sock_len: true, sock_color: true, sock_color2: false,
-            sock_color2mode: true, sock_pattern: false, sock_sole: false,
-            sock_shoe: false, sock_emphasis: false,
+            sock: true, sock_sole: false, sock_steam: false,
+            sock_shoe: false, sock_shoeColor: false, sock_emphasis: false,
             male: true, male_body: false, male_erect: true, male_size: false, male_state: false
           }
         };
+        /* 靴下の各組: 組の見出しは開いて、部品は丈・色だけ開いて始める */
+        SOCK_BUILD_KEYS.forEach(function (key) {
+          person.fold["sockbuild_" + key] = true;
+          SOCK_PART_FIELDS.forEach(function (f) {
+            person.fold["sock_" + key + "_" + f] = (f === "len" || f === "color");
+          });
+        });
+        return person;
       }
       var state, ui;
       function resetState() {
@@ -567,7 +661,7 @@
           + '<span class="chev" aria-hidden="true">▾</span></button>';
       }
       /* 折りたたみ付き選択グループ */
-      function groupHTML(scope, idx, title, field, options, selected, multi, foldScope, foldKey, open, sumKey, freeCfg) {
+      function groupHTML(scope, idx, title, field, options, selected, multi, foldScope, foldKey, open, sumKey, freeCfg, note) {
         var summary = selSummary(options, selected, multi);
         var freeHTML = "";
         if (freeCfg) {
@@ -583,6 +677,7 @@
               sumKey, summary, open)
           + '<div class="fold-body"' + (open ? "" : " hidden") + ">"
           + chipsHTML(scope, idx, field, options, selected, multi)
+          + (note ? '<p class="hint">' + esc(note) + "</p>" : "")
           + freeHTML
           + "</div></div>";
       }
@@ -618,6 +713,49 @@
       }
 
       /* ---------- 人物カード描画 ---------- */
+      /* 靴下1組分のビルダー（ベース／カバコ／左右） */
+      function sockBuildHTML(p, i, key, title, isCover) {
+        var b = p.sock.builds[key];
+        var open = p.fold["sockbuild_" + key];
+        var scope = "sockbuild:" + key;
+        function grp(field, gTitle, options, multi, placeholder, note) {
+          return groupHTML(scope, i, gTitle, field, options, b[field], multi,
+            "person", "sock_" + key + "_" + field, p.fold["sock_" + key + "_" + field],
+            "sockbuild:" + i + ":" + key + ":" + field,
+            { scope: scope, field: field + "Free", value: b[field + "Free"], placeholder: placeholder },
+            note);
+        }
+        var h = '<div class="fold build-box' + (open ? " open" : "") + '">'
+          + foldHeadHTML("person", "sockbuild_" + key, i, esc(title),
+              "sockbuild-head:" + i + ":" + key, buildSummary(b), open)
+          + '<div class="fold-body"' + (open ? "" : " hidden") + ">";
+        if (isCover) {
+          h += '<p class="sock-note">ベースの上に重ねて履く靴下です。足裏の指定はこのカバコ側の足裏になります。</p>';
+        }
+        h += grp("len", "丈", isCover ? COVER_LEN : SOCK_LEN, false,
+          "自由入力（日本語OK）例：膝上まで、ゆるく垂れてる",
+          "フットカバーはつま先・足裏・かかとだけ、ノーショウはくるぶしの下までで甲は覆われます。");
+        h += grp("color", "色", SOCK_COLOR, false,
+          "自由入力（日本語OK）例：少し透ける白、くすんだ色");
+        h += grp("color2", "2色目", SOCK_COLOR, false,
+          "自由入力（日本語OK）例：つま先だけ色違い");
+        if (b.color2) {
+          h += grp("color2mode", "2色目の使い方", COLOR2MODE, false,
+            "自由入力（日本語OK）例：太めの縞、かかとだけ色違い");
+        }
+        h += grp("pattern", "柄", SOCK_PATTERN, true,
+          "自由入力（日本語OK）例：小さなリボン柄、星柄");
+        h += grp("material", "質感・素材", SOCK_MATERIAL, true,
+          "自由入力（日本語OK）例：つるつる、ざらっとした編み目");
+        h += grp("trim", "縁・飾り", SOCK_TRIM, true,
+          "自由入力（日本語OK）例：口ゴムに小さなリボン");
+        if (!isCover) {
+          h += grp("state", "状態", SOCK_STATE, true,
+            "自由入力（日本語OK）例：足裏に汗、蒸気が濃い");
+        }
+        return h + "</div></div>";
+      }
+
       function personHTML(p, i) {
         var isF = p.gender === "f";
         var open = p.fold.main;
@@ -661,25 +799,45 @@
                 '靴下 <span class="sock-tag">細かく指定できます</span>',
                 "sock:" + i, sockSummary(p), p.fold.sock)
             + '<div class="fold-body"' + (p.fold.sock ? "" : " hidden") + ">";
-          h += groupHTML("sock", i, "丈", "len", SOCK_LEN, sk.len, false,
-            "person", "sock_len", p.fold.sock_len, "sock-group:" + i + ":len");
-          h += groupHTML("sock", i, "色", "color", SOCK_COLOR, sk.color, false,
-            "person", "sock_color", p.fold.sock_color, "sock-group:" + i + ":color");
-          h += groupHTML("sock", i, "2色目", "color2", SOCK_COLOR, sk.color2, false,
-            "person", "sock_color2", p.fold.sock_color2, "sock-group:" + i + ":color2");
-          if (sk.color2) {
-            h += groupHTML("sock", i, "2色目の使い方", "color2mode",
-              [["ボーダー（縞）", "border"], ["左右で色違い", "mismatch"]], sk.color2mode, false,
-              "person", "sock_color2mode", p.fold.sock_color2mode, "sock-group:" + i + ":color2mode");
+          h += '<p class="sock-note">カバコはベースの上に重ねる靴下、左右違いは左右で別々に指定できます。両方ONなら左右×ベース／カバコの4組まで組めます。</p>';
+          h += '<div class="sock-toggles">'
+            + '<button type="button" class="toggle-chip" data-sock-toggle="coverOn" data-idx="' + i + '" aria-pressed="' + sk.coverOn + '">カバコ（重ね履き） <span class="st">' + (sk.coverOn ? "ON" : "OFF") + "</span></button>"
+            + '<button type="button" class="toggle-chip" data-sock-toggle="asym" data-idx="' + i + '" aria-pressed="' + sk.asym + '">左右違い <span class="st">' + (sk.asym ? "ON" : "OFF") + "</span></button>"
+            + "</div>";
+          if (!sk.asym) {
+            h += sockBuildHTML(p, i, "base", "ベース靴下", false);
+            if (sk.coverOn) h += sockBuildHTML(p, i, "cover", "カバコ", true);
+          } else {
+            h += sockBuildHTML(p, i, "leftBase", "左足のベース靴下", false);
+            if (sk.coverOn) h += sockBuildHTML(p, i, "leftCover", "左足のカバコ", true);
+            h += sockBuildHTML(p, i, "rightBase", "右足のベース靴下", false);
+            if (sk.coverOn) h += sockBuildHTML(p, i, "rightCover", "右足のカバコ", true);
           }
-          h += groupHTML("sock", i, "柄・質感", "pattern", SOCK_PATTERN, sk.pattern, true,
-            "person", "sock_pattern", p.fold.sock_pattern, "sock-group:" + i + ":pattern");
-          h += groupHTML("sock", i, "足裏・見せ方", "sole", SOCK_SOLE, sk.sole, true,
-            "person", "sock_sole", p.fold.sock_sole, "sock-group:" + i + ":sole");
+          var soleOpts = SOCK_SOLE.map(function (o) {
+            return sk.asym && o[1] === "one" ? ["片足だけ足裏見せ（左足）", "one"] : o;
+          });
+          h += groupHTML("sock", i, "足裏・見せ方", "sole", soleOpts, sk.sole, true,
+            "person", "sock_sole", p.fold.sock_sole, "sockcommon:" + i + ":sole",
+            { scope: "sock", field: "soleFree", value: sk.soleFree,
+              placeholder: "自由入力（日本語OK）例：足裏をカメラに近づける" },
+            "足裏の指定は一番外側の靴下（カバコONならカバコ）の足裏として入ります。");
+          h += groupHTML("sock", i, "蒸気の強さ", "steam", SOCK_STEAM, sk.steam, false,
+            "person", "sock_steam", p.fold.sock_steam, "sockcommon:" + i + ":steam",
+            { scope: "sock", field: "steamFree", value: sk.steamFree,
+              placeholder: "自由入力（日本語OK）例：蒸気がもうもうと上がる" });
           h += groupHTML("sock", i, "靴", "shoe", SHOE, sk.shoe, false,
-            "person", "sock_shoe", p.fold.sock_shoe, "sock-group:" + i + ":shoe");
+            "person", "sock_shoe", p.fold.sock_shoe, "sockcommon:" + i + ":shoe",
+            { scope: "sock", field: "shoeFree", value: sk.shoeFree,
+              placeholder: "自由入力（日本語OK）例：脱いだ靴が横にある" });
+          h += groupHTML("sock", i, "靴の色", "shoeColor", SHOE_COLOR, sk.shoeColor, false,
+            "person", "sock_shoeColor", p.fold.sock_shoeColor, "sockcommon:" + i + ":shoeColor",
+            { scope: "sock", field: "shoeColorFree", value: sk.shoeColorFree,
+              placeholder: "自由入力（日本語OK）例：少し汚れた色" });
           h += groupHTML("sock", i, "靴下の強調", "emphasis", SOCK_EMPH, sk.emphasis, false,
-            "person", "sock_emphasis", p.fold.sock_emphasis, "sock-group:" + i + ":emphasis");
+            "person", "sock_emphasis", p.fold.sock_emphasis, "sockcommon:" + i + ":emphasis",
+            { scope: "sock", field: "emphasisFree", value: sk.emphasisFree,
+              placeholder: "自由入力（日本語OK）例：靴下が主役、足元に注目" },
+            "靴下まわりのタグ全体にNovelAIの強調記法が付きます。");
           h += '<label class="fld free-in">靴下の自由入力（日本語OK）'
             + '<input type="text" data-free-scope="sock" data-free-field="free" data-idx="' + i + '"'
             + ' value="' + esc(sk.free) + '" placeholder="自由入力（日本語OK）例：足裏が蒸れてる、つま先が透けてる" autocomplete="off" /></label>';
@@ -730,72 +888,217 @@
       }
 
       /* ---------- 靴下タグ組み立て ---------- */
+      /* 1組分の靴下の名詞句（例: white and red horizontal striped ribbed ankle socks） */
+      function sockBuildInfo(b) {
+        var bare = b.len === "barefoot";
+        var has = !!(b.len || b.color || b.color2 || b.pattern.length
+          || b.material.length || b.trim.length || b.state.length);
+        var garment = bare ? "bare feet" : (b.len || "socks");
+        var np;
+        if (bare) {
+          np = "bare feet";
+        } else {
+          var border = b.color && b.color2 && b.color2mode === "border";
+          var pattern = b.pattern.slice();
+          if (pattern.length > 1) {
+            pattern = pattern.filter(function (v) { return v !== "plain"; });
+          }
+          if (border) {
+            pattern = pattern.filter(function (v) { return v !== "striped" && v !== "plain"; });
+          }
+          var colorPart = "";
+          if (border) colorPart = b.color + " and " + b.color2 + " horizontal striped";
+          else if (b.color) colorPart = b.color;
+          else if (b.color2 && b.color2mode === "border") colorPart = b.color2;
+          var adjs = (colorPart ? [colorPart] : []).concat(b.material, pattern);
+          np = adjs.concat([garment]).join(" ");
+          if (b.color2 && b.color2mode === "toeheel") np += " with " + b.color2 + " toes and heels";
+          if (b.color2 && b.color2mode === "cuff") np += " with " + b.color2 + " cuffs";
+        }
+        return { b: b, bare: bare, has: has, garment: garment, np: np };
+      }
+
       function sockTags(p) {
         var s = p.sock;
-        var hasSock = s.len || s.color || s.color2 || s.pattern.length;
-        var tags = [];
+        var entries = []; /* {t: 文字列, gen: 生成タグならtrue（強調の対象）} */
+        function gen(t) { if (t) entries.push({ t: t, gen: true }); }
+        function free(t) { var f = cleanFree(t); if (f) entries.push({ t: f, gen: false }); }
 
-        if (s.len === "barefoot") {
-          tags.push("barefoot", "bare feet");
-          s.sole.forEach(function (k) {
-            if (k === "show") tags.push("showing the soles of her bare feet");
-            else if (k === "closeup") tags.push("close-up of the soles of her bare feet");
-            else if (k === "steam") tags.push("steam rising from her bare feet");
-            else if (k === "sweaty") tags.push("sweaty bare feet");
-            else if (k === "smell") tags.push("strong smell from her bare feet, smell lines");
-            else if (k === "wiggle") tags.push("wiggling toes");
-            /* toeshape / pull / oneoff は素足では出さない */
-          });
-        } else if (hasSock || s.sole.length) {
-          var garment = s.len || "socks";
-          var adjs = s.pattern.filter(function (v) { return v !== "striped"; });
-          var striped = s.pattern.indexOf("striped") >= 0;
-          var colorPart = "";
-          var mismatch = s.color && s.color2 && s.color2mode === "mismatch";
-          var border = s.color && s.color2 && s.color2mode === "border";
-
-          if (border) {
-            colorPart = s.color + " and " + s.color2 + " horizontal striped";
-          } else if (s.color) {
-            colorPart = s.color;
-            if (striped) colorPart += " striped";
-          } else if (s.color2) {
-            colorPart = s.color2;
-            if (striped) colorPart += " striped";
-          } else if (striped) {
-            colorPart = "striped";
+        function stateTag(k, info, suffix) {
+          var np = info.np;
+          if (k === "clean") return info.bare ? "" : "brand-new clean " + np + suffix;
+          if (k === "steam") return s.steam ? "" : "steam rising from her " + np + suffix;
+          if (k === "sweaty") return "sweaty " + np + suffix;
+          if (k === "damp") return "damp " + np + suffix;
+          if (k === "dirty") return "dirty soles of her " + np + suffix;
+          if (k === "torn") return info.bare ? "" : "torn " + np + suffix;
+          if (k === "slouching") return info.bare ? "" : "slouching " + np + suffix;
+          if (k === "loose") return info.bare ? "" : "loose stretched " + np + suffix;
+          if (k === "frayed") return info.bare ? "" : "frayed " + np + suffix;
+          if (k === "toesdown") return info.bare ? "toes pointing down" + suffix
+            : "toes pointing down in her " + np + suffix;
+          if (k === "curled") return info.bare ? "curled toes" + suffix
+            : "toes curled inside her " + np + suffix;
+          if (k === "pull") return info.bare ? "" : "partially removed " + np + suffix;
+          if (k === "oneoff") {
+            if (info.bare || s.asym) return "";
+            if (info.garment === "tights" || info.garment === "pantyhose") {
+              return "one leg of her " + np + " removed, one bare foot";
+            }
+            return "one sock removed, one bare foot";
           }
+          return "";
+        }
 
-          if (mismatch) {
-            tags.push("wearing mismatched " + garment);
-            tags.push(s.color + " " + garment + " on one foot");
-            tags.push(s.color2 + " " + garment + " on the other foot");
-            if (adjs.length) tags.push(adjs.join(" ") + " " + garment);
+        /* 1組分: 本体タグ → 各部の自由入力 → 縁・飾り → 状態（自由入力はその部の後ろ） */
+        function pushBuild(key, mainTag) {
+          var b = s.builds[key];
+          var info = sockBuildInfo(b);
+          var suffix = key.indexOf("left") === 0 ? " on her left foot"
+            : key.indexOf("right") === 0 ? " on her right foot" : "";
+          gen(mainTag);
+          free(b.lenFree); free(b.colorFree); free(b.color2Free);
+          if (b.color2) free(b.color2modeFree);
+          free(b.patternFree); free(b.materialFree);
+          if (!info.bare) {
+            b.trim.forEach(function (t) { gen(t + " on her " + info.np + suffix); });
+          }
+          free(b.trimFree);
+          b.state.forEach(function (k) { gen(stateTag(k, info, suffix)); });
+          free(b.stateFree);
+          return info;
+        }
+
+        function baseMain(key, side) {
+          var info = sockBuildInfo(s.builds[key]);
+          if (!info.has) return "";
+          if (side) return info.bare ? side + " foot barefoot"
+            : side + " foot wearing " + info.np;
+          return info.bare ? "barefoot, bare feet" : "wearing " + info.np;
+        }
+        function coverMain(coverKey, baseKey, side) {
+          var cInfo = sockBuildInfo(s.builds[coverKey]);
+          if (!cInfo.has) return "";
+          var bInfo = sockBuildInfo(s.builds[baseKey]);
+          return cInfo.np + " worn over " + (bInfo.has ? bInfo.np : "her socks")
+            + (side ? " on her " + side + " foot" : "");
+        }
+
+        var anyCover = false;
+        if (!s.asym) {
+          pushBuild("base", baseMain("base", ""));
+          if (s.coverOn) {
+            var cInfo0 = pushBuild("cover", coverMain("cover", "base", ""));
+            if (cInfo0.has) { gen("layered socks"); anyCover = true; }
+          }
+        } else {
+          var sideInfos = {};
+          ["left", "right"].forEach(function (side) {
+            var baseKey = side + "Base", coverKey = side + "Cover";
+            sideInfos[side] = pushBuild(baseKey, baseMain(baseKey, side));
+            if (s.coverOn) {
+              var ci = pushBuild(coverKey, coverMain(coverKey, baseKey, side));
+              if (ci.has) anyCover = true;
+            }
+          });
+          if (anyCover) gen("layered socks");
+          if (sideInfos.left.has && sideInfos.right.has) {
+            if (!sideInfos.left.bare && !sideInfos.right.bare) gen("mismatched socks");
+            gen("asymmetrical legwear");
+          }
+        }
+
+        /* 足裏・蒸気: 一番外側の靴下（カバコONならカバコ）の名前で書く */
+        function outermost(baseKey, coverKey) {
+          if (s.coverOn) {
+            var ci = sockBuildInfo(s.builds[coverKey]);
+            if (ci.has) return ci;
+          }
+          return sockBuildInfo(s.builds[baseKey]);
+        }
+        function soleTagsFor(info, side) {
+          var np = info.np, bare = info.bare;
+          var suffix = side ? " on her " + side + " foot" : "";
+          s.sole.forEach(function (k) {
+            if (k === "show") {
+              if (side) gen("showing the sole of her " + side + " foot in " + np);
+              else gen("showing the soles of her " + np);
+            } else if (k === "one") {
+              if (s.sole.indexOf("show") >= 0) return; /* 両足裏見せと重なるので出さない */
+              if (side) { if (side === "left") gen("showing the sole of her left foot in " + np); }
+              else gen(bare ? "showing the sole of one bare foot"
+                : "showing the sole of one foot in " + np);
+            } else if (k === "closeup") {
+              if (side) gen("close-up of the sole of her " + side + " foot in " + np + ", foot focus");
+              else gen("close-up of the soles of her " + np + ", foot focus");
+            } else if (k === "press") {
+              if (side) gen("sole of her " + side + " foot in " + np + " pressed against the viewer");
+              else gen("soles of her " + np + " pressed against the viewer");
+            } else if (k === "toes") {
+              if (side) gen("showing the toes of her " + side + " foot in " + np);
+              else gen(bare ? "showing her toes" : "showing her toes in " + np);
+            } else if (k === "heel") {
+              if (side) gen("showing the heel of her " + side + " foot in " + np);
+              else gen("showing the heels of her " + np);
+            } else if (k === "toeshape") {
+              if (!bare) gen("toe shape visible through her " + np + suffix);
+            } else if (k === "wiggle") {
+              gen(bare ? "wiggling toes" + suffix
+                : "wiggling toes inside her " + np + suffix);
+            } else if (k === "smell") {
+              gen("strong smell from her " + np + suffix + ", smell lines");
+            }
+          });
+        }
+        function steamTagFor(info, side) {
+          if (!s.steam) return;
+          var suffix = side ? " on her " + side + " foot" : "";
+          var head = s.steam === "faint" ? "faint steam rising from her "
+            : s.steam === "thick" ? "thick steam rising from her "
+            : s.steam === "dense" ? "dense clouds of steam rising from her "
+            : "steam rising from her ";
+          gen(head + info.np + suffix);
+        }
+        if (!s.asym) {
+          var outer = outermost("base", "cover");
+          if (!outer.has) outer = { np: "socks", bare: false, has: false };
+          soleTagsFor(outer, "");
+          free(s.soleFree);
+          steamTagFor(outer, "");
+          free(s.steamFree);
+        } else {
+          var leftOuter = outermost("leftBase", "leftCover");
+          var rightOuter = outermost("rightBase", "rightCover");
+          if (!leftOuter.has && !rightOuter.has) {
+            var generic = { np: "socks", bare: false, has: false };
+            soleTagsFor(generic, "");
+            free(s.soleFree);
+            steamTagFor(generic, "");
+            free(s.steamFree);
           } else {
-            var main = "wearing " + joinTags([colorPart, adjs.join(" "), garment]).replace(/, /g, " ");
-            tags.push(main.replace(/\s+/g, " ").trim());
+            if (leftOuter.has) soleTagsFor(leftOuter, "left");
+            if (rightOuter.has) soleTagsFor(rightOuter, "right");
+            free(s.soleFree);
+            if (leftOuter.has) steamTagFor(leftOuter, "left");
+            if (rightOuter.has) steamTagFor(rightOuter, "right");
+            free(s.steamFree);
           }
-
-          var soleRef = (s.color ? s.color + " " : "") + garment;
-          s.sole.forEach(function (k) {
-            if (k === "show") tags.push("showing the soles of her " + soleRef);
-            else if (k === "closeup") tags.push("close-up of the soles of her " + soleRef);
-            else if (k === "steam") tags.push("steam rising from her " + garment);
-            else if (k === "sweaty") tags.push("sweaty " + garment);
-            else if (k === "smell") tags.push("strong smell from her " + garment + ", smell lines");
-            else if (k === "toeshape") tags.push("toe shape visible through the " + garment);
-            else if (k === "wiggle") tags.push("wiggling toes inside her " + garment);
-            else if (k === "pull") tags.push("partially removed " + garment);
-            else if (k === "oneoff") tags.push("one " + garment + " removed, one bare foot");
-          });
         }
 
-        if (s.emphasis) {
-          var open = s.emphasis, close = open === "{{" ? "}}" : "}";
-          tags = tags.map(function (t) { return open + t + close; });
+        if (s.shoe) {
+          gen(s.shoe === "no shoes" ? "no shoes"
+            : (s.shoeColor ? s.shoeColor + " " : "") + s.shoe);
         }
-        if (s.shoe) tags.push(s.shoe);
-        return tags;
+        free(s.shoeFree);
+        free(s.shoeColorFree);
+        free(s.emphasisFree);
+
+        return entries.map(function (e) {
+          if (!e.gen || !s.emphasis) return e.t;
+          if (s.emphasis === "{") return "{" + e.t + "}";
+          if (s.emphasis === "{{") return "{{" + e.t + "}}";
+          return s.emphasis + "::" + e.t + "::";
+        });
       }
 
       /* ---------- まとめ組み立て ---------- */
@@ -843,22 +1146,65 @@
       }
 
       /* ---------- 見出しの要約 ---------- */
-      var COLOR2MODE = [["ボーダー（縞）", "border"], ["左右で色違い", "mismatch"]];
       var SOCK_OPTS = { len: SOCK_LEN, color: SOCK_COLOR, color2: SOCK_COLOR,
-        color2mode: COLOR2MODE, pattern: SOCK_PATTERN, sole: SOCK_SOLE, shoe: SHOE, emphasis: SOCK_EMPH };
-      var MALE_OPTS = { body: MALE_BODY, erect: MALE_ERECT, size: MALE_SIZE, state: MALE_STATE };
+        color2mode: COLOR2MODE, pattern: SOCK_PATTERN, material: SOCK_MATERIAL,
+        trim: SOCK_TRIM, state: SOCK_STATE, sole: SOCK_SOLE, steam: SOCK_STEAM,
+        shoe: SHOE, shoeColor: SHOE_COLOR, emphasis: SOCK_EMPH };
+      var SOCK_MULTI_FIELDS = { pattern: 1, material: 1, trim: 1, state: 1, sole: 1 };
 
+      function buildSummary(b) {
+        var parts = [];
+        function pushFree(v) { if (cleanFree(v)) parts.push(cleanFree(v)); }
+        var bare = b.len === "barefoot";
+        if (b.len) parts.push(labelOf(SOCK_LEN, b.len));
+        pushFree(b.lenFree);
+        if (!bare) {
+          if (b.color) parts.push(labelOf(SOCK_COLOR, b.color));
+          pushFree(b.colorFree);
+          if (b.color2) parts.push("2色目" + labelOf(SOCK_COLOR, b.color2)
+            + "（" + labelOf(COLOR2MODE, b.color2mode) + "）");
+          pushFree(b.color2Free);
+          if (b.color2) pushFree(b.color2modeFree);
+          b.pattern.forEach(function (v) { parts.push(labelOf(SOCK_PATTERN, v)); });
+          pushFree(b.patternFree);
+          b.material.forEach(function (v) { parts.push(labelOf(SOCK_MATERIAL, v)); });
+          pushFree(b.materialFree);
+          b.trim.forEach(function (v) { parts.push(labelOf(SOCK_TRIM, v)); });
+          pushFree(b.trimFree);
+        } else {
+          pushFree(b.colorFree); pushFree(b.color2Free);
+          pushFree(b.patternFree); pushFree(b.materialFree); pushFree(b.trimFree);
+        }
+        b.state.forEach(function (v) { parts.push(labelOf(SOCK_STATE, v)); });
+        pushFree(b.stateFree);
+        return parts.length ? parts.join("・") : "未選択";
+      }
       function sockSummary(p) {
         var sk = p.sock, parts = [];
-        if (sk.len) parts.push(labelOf(SOCK_LEN, sk.len));
-        if (sk.color) parts.push(labelOf(SOCK_COLOR, sk.color));
-        if (sk.color2) parts.push("2色目" + labelOf(SOCK_COLOR, sk.color2)
-          + "（" + labelOf(COLOR2MODE, sk.color2mode) + "）");
-        sk.pattern.forEach(function (v) { parts.push(labelOf(SOCK_PATTERN, v)); });
+        function pushFree(v) { if (cleanFree(v)) parts.push(cleanFree(v)); }
+        if (sk.asym) {
+          parts.push("左右違い");
+          parts.push("左：" + buildSummary(sk.builds.leftBase)
+            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.leftCover) : ""));
+          parts.push("右：" + buildSummary(sk.builds.rightBase)
+            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.rightCover) : ""));
+        } else if (sk.coverOn) {
+          parts.push("ベース：" + buildSummary(sk.builds.base));
+          parts.push("カバコ：" + buildSummary(sk.builds.cover));
+        } else if (buildSummary(sk.builds.base) !== "未選択") {
+          parts.push(buildSummary(sk.builds.base));
+        }
         sk.sole.forEach(function (v) { parts.push(labelOf(SOCK_SOLE, v)); });
-        if (sk.shoe) parts.push(labelOf(SHOE, sk.shoe));
-        if (sk.emphasis) parts.push("強調" + sk.emphasis);
-        if (cleanFree(sk.free)) parts.push(cleanFree(sk.free));
+        pushFree(sk.soleFree);
+        if (sk.steam) parts.push("蒸気" + labelOf(SOCK_STEAM, sk.steam));
+        pushFree(sk.steamFree);
+        if (sk.shoe) parts.push((sk.shoeColor ? labelOf(SHOE_COLOR, sk.shoeColor) : "")
+          + labelOf(SHOE, sk.shoe));
+        pushFree(sk.shoeFree);
+        pushFree(sk.shoeColorFree);
+        if (sk.emphasis) parts.push("強調" + labelOf(SOCK_EMPH, sk.emphasis));
+        pushFree(sk.emphasisFree);
+        pushFree(sk.free);
         return parts.length ? parts.join("・") : "未選択";
       }
       function maleSummary(p) {
@@ -922,10 +1268,16 @@
               : withFree(selSummary(EXPR, pp.expr, true), pp.exprFree);
           } else if (seg[0] === "sock") {
             if (state.people[+seg[1]]) text = sockSummary(state.people[+seg[1]]);
-          } else if (seg[0] === "sock-group") {
+          } else if (seg[0] === "sockbuild-head") {
+            if (state.people[+seg[1]]) text = buildSummary(state.people[+seg[1]].sock.builds[seg[2]]);
+          } else if (seg[0] === "sockbuild") {
+            var bp = state.people[+seg[1]];
+            if (bp) text = withFree(selSummary(SOCK_OPTS[seg[3]], bp.sock.builds[seg[2]][seg[3]],
+              !!SOCK_MULTI_FIELDS[seg[3]]), bp.sock.builds[seg[2]][seg[3] + "Free"]);
+          } else if (seg[0] === "sockcommon") {
             var sp = state.people[+seg[1]];
-            if (sp) text = selSummary(SOCK_OPTS[seg[2]], sp.sock[seg[2]],
-              seg[2] === "pattern" || seg[2] === "sole");
+            if (sp) text = withFree(selSummary(SOCK_OPTS[seg[2]], sp.sock[seg[2]],
+              !!SOCK_MULTI_FIELDS[seg[2]]), sp.sock[seg[2] + "Free"]);
           } else if (seg[0] === "male") {
             if (state.people[+seg[1]]) text = maleSummary(state.people[+seg[1]]);
           } else if (seg[0] === "male-group") {
@@ -992,6 +1344,27 @@
           return;
         }
 
+        var sockToggle = e.target.closest("[data-sock-toggle]");
+        if (sockToggle) {
+          var tp = state.people[+sockToggle.dataset.idx], tsk = tp.sock;
+          var kind = sockToggle.dataset.sockToggle;
+          /* 左右違いを初めてONにするときは、いまのベースを左右へ写して始める */
+          if (kind === "asym" && !tsk.asym) {
+            if (sockBuildEmpty(tsk.builds.leftBase)) copySockBuild(tsk.builds.leftBase, tsk.builds.base);
+            if (sockBuildEmpty(tsk.builds.rightBase)) copySockBuild(tsk.builds.rightBase, tsk.builds.base);
+            if (sockBuildEmpty(tsk.builds.leftCover)) copySockBuild(tsk.builds.leftCover, tsk.builds.cover);
+            if (sockBuildEmpty(tsk.builds.rightCover)) copySockBuild(tsk.builds.rightCover, tsk.builds.cover);
+          }
+          if (kind === "coverOn" && !tsk.coverOn && tsk.asym) {
+            if (sockBuildEmpty(tsk.builds.leftCover)) copySockBuild(tsk.builds.leftCover, tsk.builds.cover);
+            if (sockBuildEmpty(tsk.builds.rightCover)) copySockBuild(tsk.builds.rightCover, tsk.builds.cover);
+          }
+          tsk[kind] = !tsk[kind];
+          renderPeople();
+          updateOutput();
+          return;
+        }
+
         var chip = e.target.closest(".chip[data-scope]");
         if (chip) {
           var scope = chip.dataset.scope, idx = +chip.dataset.idx,
@@ -1000,6 +1373,7 @@
           var target = scope === "global" ? state.global
             : scope === "person" ? state.people[idx]
             : scope === "sock" ? state.people[idx].sock
+            : scope.indexOf("sockbuild:") === 0 ? state.people[idx].sock.builds[scope.slice(10)]
             : state.people[idx].male;
           if (multi) {
             var arr = target[field], at = arr.indexOf(value);
@@ -1013,7 +1387,7 @@
               c.setAttribute("aria-pressed", c.dataset.value === next);
             });
             /* 2色目の有無で「使い方」行が出入りするので人物だけ描き直す */
-            if (scope === "sock" && field === "color2") renderPeople();
+            if (scope.indexOf("sockbuild:") === 0 && field === "color2") renderPeople();
           }
           updateOutput();
           return;
@@ -1051,6 +1425,9 @@
         var t = e.target;
         if (t.dataset && t.dataset.freeField) {
           if (t.dataset.freeScope === "global") state.global[t.dataset.freeField] = t.value;
+          else if (t.dataset.freeScope.indexOf("sockbuild:") === 0) {
+            state.people[+t.dataset.idx].sock.builds[t.dataset.freeScope.slice(10)][t.dataset.freeField] = t.value;
+          }
           else if (t.dataset.freeScope === "sock") state.people[+t.dataset.idx].sock[t.dataset.freeField] = t.value;
           else if (t.dataset.freeScope === "male") state.people[+t.dataset.idx].male[t.dataset.freeField] = t.value;
           else state.people[+t.dataset.idx][t.dataset.freeField] = t.value;
