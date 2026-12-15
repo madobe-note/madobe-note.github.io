@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>NovelAIプロンプトビルダー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef0fa;
+        --bg2: #e2e6f7;
+        --card: #ffffff;
+        --card2: #f4f5fd;
+        --ink: #23264a;
+        --sub: #6a6e96;
+        --line: #d6daef;
+        --accent: #5b54d6;
+        --accent-ink: #ffffff;
+        --accent-soft: #e6e4ff;
+        --teal: #0e9590;
+        --teal-soft: #dcf3f1;
+        --pink: #d64f7e;
+        --pink-soft: #fbe4ee;
+        --blue: #3a7bd5;
+        --blue-soft: #e0edfc;
+        --danger: #c23b4e;
+        --out-bg: #1d1f3d;
+        --out-ink: #e8eaff;
+        --shadow: 0 2px 10px rgba(43, 46, 99, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14152b;
+          --bg2: #1a1c38;
+          --card: #202244;
+          --card2: #262852;
+          --ink: #ececff;
+          --sub: #a3a7cf;
+          --line: #383b6e;
+          --accent: #8b85ff;
+          --accent-ink: #171833;
+          --accent-soft: #34336b;
+          --teal: #3ecfc8;
+          --teal-soft: #1d4048;
+          --pink: #f08bb0;
+          --pink-soft: #4a2a3d;
+          --blue: #7db1ec;
+          --blue-soft: #27395c;
+          --danger: #f08a97;
+          --out-bg: #101126;
+          --out-ink: #e8eaff;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        background: linear-gradient(180deg, var(--bg2), var(--bg) 220px);
+        color: var(--ink);
+        line-height: 1.55;
+        padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 18px 14px 10px; }
+      .lead { margin: 2px 2px 16px; font-size: .92rem; color: var(--sub); }
+      .lead strong { color: var(--ink); }
+
+      section.card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 16px 14px 18px;
+        margin-bottom: 16px;
+      }
+      h2.sec {
+        margin: 0 0 4px; font-size: 1.08rem; font-weight: 900; letter-spacing: .02em;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .badge {
+        font-size: .68rem; font-weight: 700; color: var(--accent);
+        background: var(--accent-soft); border-radius: 999px; padding: 2px 9px;
+      }
+      .sec-note { margin: 0 0 12px; font-size: .8rem; color: var(--sub); }
+      h3.grp { margin: 16px 0 8px; font-size: .86rem; font-weight: 700; color: var(--sub); }
+      h3.grp:first-of-type { margin-top: 6px; }
+      h3.grp .multi { font-weight: 500; font-size: .74rem; }
+
+      /* 折りたたみ */
+      .fold-controls { display: flex; gap: 8px; margin: 0 2px 14px; }
+      .fold-controls button {
+        appearance: none; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 700;
+        color: var(--accent); background: var(--card); border: 1.5px solid var(--line);
+        border-radius: 999px; padding: 8px 16px; min-height: 40px;
+      }
+      .fold-head {
+        width: 100%; appearance: none; background: none; border: 0; color: inherit;
+        font: inherit; text-align: left; cursor: pointer;
+        display: flex; align-items: center; gap: 10px;
+        padding: 6px 2px; min-height: 48px; -webkit-tap-highlight-color: transparent;
+      }
+      .fold-title { font-weight: 900; flex: none; display: inline-flex; align-items: center; gap: 8px; }
+      .fold-summary {
+        flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: .8rem; font-weight: 500; color: var(--sub);
+      }
+      .chev { flex: none; color: var(--sub); font-size: .95rem; transition: transform .15s; }
+      .fold:not(.open) > .fold-head .chev,
+      .fold:not(.open) > .person-head .chev { transform: rotate(-90deg); }
+      .fold-body[hidden] { display: none; }
+      section.card > .fold-head { padding-top: 0; }
+      section.card > .fold-head .fold-title { font-size: 1.08rem; letter-spacing: .02em; }
+      .grp-fold { border-top: 1px solid var(--line); }
+      .grp-fold:first-child { border-top: 0; }
+      .grp-fold > .fold-head { min-height: 46px; }
+      .grp-fold > .fold-head .fold-title { font-size: .92rem; }
+      .grp-fold > .fold-head .multi { font-weight: 500; font-size: .74rem; color: var(--sub); }
+      .grp-fold > .fold-body { padding: 2px 0 14px; }
+      .neg-fold { border-top: 1px solid var(--line); margin-top: 20px; }
+      .neg-fold > .fold-head .fold-title { font-size: .95rem; }
+      .neg-fold > .fold-body { padding-bottom: 4px; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        appearance: none; border: 1.5px solid var(--line); background: var(--card2);
+        color: var(--ink); font: inherit; font-size: .88rem; font-weight: 500;
+        border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px;
+        transition: background .12s, border-color .12s, color .12s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .chip:active { transform: scale(.97); }
+      .chip[aria-pressed="true"] {
+        background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700;
+      }
+      .chip .dot {
+        width: 14px; height: 14px; border-radius: 50%; flex: none;
+        border: 1.5px solid rgba(128,128,160,.55);
+      }
+
+      label.fld { display: block; margin-top: 12px; font-size: .86rem; font-weight: 700; color: var(--sub); }
+      input[type="text"], textarea {
+        width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+        background: var(--card2); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 11px 12px; margin-top: 6px; min-height: 46px;
+      }
+      textarea { resize: vertical; line-height: 1.5; }
+      input[type="text"]:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+      .hint { font-size: .76rem; color: var(--sub); margin: 6px 2px 0; }
+      label.fld.free-in { margin-top: 10px; font-size: .8rem; }
+      label.fld.free-in input { margin-top: 4px; }
+
+      /* 人物カード */
+      .person-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .person-fold-head { flex: 1 1 190px; width: auto; min-width: 0; padding: 2px; }
+      .person-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .person-title-wrap .fold-title { font-size: 1.05rem; }
+      .person-title-wrap .fold-summary { flex: none; }
+      .person-num {
+        width: 34px; height: 34px; border-radius: 50%; flex: none;
+        display: grid; place-items: center; font-weight: 900; font-size: .95rem;
+        background: var(--accent); color: var(--accent-ink);
+      }
+      .person-head h2 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+      .gender { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; margin-left: auto; }
+      .gender button {
+        appearance: none; border: 0; background: var(--card2); color: var(--sub);
+        font: inherit; font-weight: 700; font-size: .9rem; padding: 8px 18px; min-height: 40px; cursor: pointer;
+      }
+      .gender button[aria-pressed="true"].g-f { background: var(--pink); color: #fff; }
+      .gender button[aria-pressed="true"].g-m { background: var(--blue); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .gender button[aria-pressed="true"].g-f { color: #2b1220; }
+        .gender button[aria-pressed="true"].g-m { color: #10233f; }
+      }
+      .remove-btn {
+        appearance: none; border: 1.5px solid var(--line); background: transparent; color: var(--danger);
+        font: inherit; font-size: .82rem; font-weight: 700; border-radius: 999px;
+        padding: 8px 13px; min-height: 40px; cursor: pointer;
+      }
+
+      .sub-box {
+        margin-top: 6px; border: 1.5px dashed var(--line); border-radius: 14px; padding: 4px 12px 8px;
+        background: var(--card2);
+      }
+      .sub-box > .fold-head .fold-title { font-size: .98rem; }
+      .sub-box .grp-fold { border-top-color: var(--line); }
+      .sub-box .chip { background: var(--card); }
+      .sub-box input[type="text"], .sub-box textarea { background: var(--card); }
+      .sub-box label.fld.free-in { margin-bottom: 10px; }
+      .sub-box .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .sub-box .chip[aria-pressed="true"] { color: #0b2b2a; }
+      }
+      .sock-tag { font-size: .68rem; font-weight: 700; color: var(--teal); background: var(--teal-soft); border-radius: 999px; padding: 2px 9px; }
+
+      .add-person {
+        width: 100%; appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: 1rem;
+        color: var(--accent); background: var(--accent-soft); border: 2px dashed var(--accent);
+        border-radius: 16px; padding: 15px; min-height: 56px; margin-bottom: 16px;
+      }
+      .add-person:disabled { opacity: .45; cursor: default; }
+
+      /* 出力 */
+      .out-box {
+        background: var(--out-bg); color: var(--out-ink); border-radius: 14px;
+        padding: 13px 14px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: .86rem; line-height: 1.65; word-break: break-word; white-space: pre-wrap;
+        min-height: 74px; border: 1px solid var(--line);
+      }
+      .out-box .sep { color: #ffd479; font-weight: 700; }
+      .out-meta { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 0; font-size: .76rem; color: var(--sub); }
+      .copy-btn {
+        width: 100%; appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: 1.02rem;
+        background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 14px;
+        padding: 15px; min-height: 54px; margin-top: 10px;
+      }
+      .copy-btn:active { transform: scale(.99); }
+      .copy-btn.sub-btn { background: var(--card2); color: var(--accent); border: 1.5px solid var(--accent); }
+      .clear-row { text-align: center; margin-top: 18px; }
+      .clear-btn {
+        appearance: none; background: transparent; border: 0; color: var(--danger);
+        font: inherit; font-size: .88rem; font-weight: 700; padding: 12px 18px; min-height: 44px; cursor: pointer;
+        text-decoration: underline; text-underline-offset: 3px;
+      }
+
+      /* 下部固定バー */
+      .sticky-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: color-mix(in srgb, var(--card) 88%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid var(--line);
+        padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .sticky-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+      .sticky-info { font-size: .8rem; color: var(--sub); font-weight: 700; white-space: nowrap; }
+      .sticky-copy {
+        flex: 1; appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: 1rem;
+        background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 13px;
+        padding: 13px; min-height: 50px;
+      }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); z-index: 40; opacity: 0; pointer-events: none;
+        background: var(--ink); color: var(--bg); font-weight: 700; font-size: .9rem;
+        border-radius: 999px; padding: 11px 22px; transition: opacity .2s, transform .2s;
+        box-shadow: 0 6px 20px rgba(0,0,0,.25); white-space: nowrap;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      .modal-wrap {
+        position: fixed; inset: 0; z-index: 50; display: none;
+        background: rgba(10, 10, 30, .55); align-items: center; justify-content: center; padding: 20px;
+      }
+      .modal-wrap.open { display: flex; }
+      .modal {
+        background: var(--card); color: var(--ink); border-radius: 18px; padding: 22px 20px;
+        max-width: 360px; width: 100%; box-shadow: 0 14px 44px rgba(0,0,0,.35);
+      }
+      .modal p { margin: 0 0 18px; font-weight: 700; }
+      .modal-btns { display: flex; gap: 10px; }
+      .modal-btns button {
+        flex: 1; appearance: none; cursor: pointer; font: inherit; font-weight: 900;
+        border-radius: 12px; padding: 13px; min-height: 50px;
+      }
+      .modal-cancel { background: var(--card2); color: var(--ink); border: 1.5px solid var(--line); }
+      .modal-ok { background: var(--danger); color: #fff; border: 0; }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="lead">
+        選んでいくと一番下に<strong>まとめ</strong>が出ます。コピーしてNovelAIに貼るだけです。
+        自由入力は<strong>日本語のままでOK</strong>（NovelAI側で変換されます）。選択肢の分は英語タグで入ります。
+        各項目は見出しをタップすると開閉できます。閉じていても、選んだ内容は見出しの横に出ます。
+      </p>
+      <div class="fold-controls">
+        <button type="button" id="open-all">すべて開く</button>
+        <button type="button" id="close-all">すべて閉じる</button>
+      </div>
+
+      <!-- 全体 -->
+      <section class="card fold open" id="global-card">
+        <button type="button" class="fold-head" aria-expanded="true" data-fold-toggle data-fold-scope="section" data-fold-key="global">
+          <span class="fold-title">全体 <span class="badge">ベース</span></span>
+          <span class="fold-summary" data-sum="global"></span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="fold-body">
+          <p class="sec-note">人数タグ（1girl など）は人数に合わせて自動で入ります。</p>
+          <div id="global-groups"></div>
+          <div class="fold grp-fold" id="global-free-fold">
+            <button type="button" class="fold-head" aria-expanded="false" data-fold-toggle data-fold-scope="section" data-fold-key="globalFree">
+              <span class="fold-title">自由入力・おまけ</span>
+              <span class="fold-summary" data-sum="global-free"></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+            <div class="fold-body" hidden>
+              <h3 class="grp" style="margin-top:2px">おまけ</h3>
+              <div class="chips">
+                <button type="button" class="chip" id="quality-toggle" aria-pressed="false">画質タグを先頭に入れる</button>
+              </div>
+              <label class="fld" for="global-free">自由入力（全体・日本語OK）</label>
+              <textarea id="global-free" rows="2" placeholder="自由入力（日本語OK）例：夕日の差し込む部屋、映画みたいな光"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 人物 -->
+      <div id="people"></div>
+      <button type="button" class="add-person" id="add-person">＋ 人物を追加（最大6人）</button>
+
+      <!-- 出力 -->
+      <section class="card" id="output-card">
+        <h2 class="sec">まとめ <span class="badge">コピペ用</span></h2>
+        <p class="sec-note">NovelAIのキャラ別プロンプト形式です。<strong>|</strong> の前が全体、後ろが人物ごとの指定になります。そのまま貼ってください。</p>
+        <div class="out-box" id="out-main" aria-label="プロンプトまとめ"></div>
+        <div class="out-meta"><span id="out-counts"></span><span id="out-chars"></span></div>
+        <button type="button" class="copy-btn" id="copy-main">まとめをコピー</button>
+
+        <div class="fold neg-fold" id="neg-fold">
+          <button type="button" class="fold-head" aria-expanded="false" data-fold-toggle data-fold-scope="section" data-fold-key="neg">
+            <span class="fold-title">Undesired Content（ネガティブ）</span>
+            <span class="fold-summary" data-sum="neg"></span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="fold-body" hidden>
+            <div class="chips" id="neg-presets"></div>
+            <div class="out-box" id="out-neg" style="margin-top:12px; min-height:56px" aria-label="ネガティブまとめ"></div>
+            <button type="button" class="copy-btn sub-btn" id="copy-neg">ネガティブをコピー</button>
+            <label class="fld" for="neg-free">追加したいもの（自由入力・日本語OK）</label>
+            <input type="text" id="neg-free" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="clear-row">
+          <button type="button" class="clear-btn" id="clear-all">全部クリアして最初から</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="sticky-bar">
+      <div class="sticky-inner">
+        <span class="sticky-info" id="sticky-info">1人</span>
+        <button type="button" class="sticky-copy" id="sticky-copy">まとめをコピー</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <div class="modal-wrap" id="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+      <div class="modal">
+        <p id="modal-text">全部クリアして最初からにしますか？</p>
+        <div class="modal-btns">
+          <button type="button" class="modal-cancel" id="modal-cancel">やめる</button>
+          <button type="button" class="modal-ok" id="modal-ok">クリアする</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- 選択肢データ（表示ラベル, 出力タグ） ---------- */
+      var NONE = ["指定なし", ""];
+
+      var GLOBAL_GROUPS = [
+        { field: "pose", title: "ポーズ", multi: true, options: [
+          ["立ち", "standing"], ["座り", "sitting"], ["寝そべり", "lying"],
+          ["四つん這い", "all fours"], ["足裏を向ける", "presenting soles, feet toward viewer"],
+          ["開脚", "spread legs"], ["膝抱え", "hugging knees"], ["後ろ姿", "from behind"],
+          ["見下ろし", "looking down at viewer"], ["見上げ", "looking up at viewer"],
+          ["抱き合う", "hugging"], ["手をつなぐ", "holding hands"], ["キス", "kissing"]
+        ]},
+        { field: "act", title: "行為", multi: true, options: [
+          ["フェラ", "fellatio"], ["手コキ", "handjob"], ["足コキ", "footjob"],
+          ["パイズリ", "paizuri"], ["クンニ", "cunnilingus"], ["正常位", "missionary"],
+          ["後背位", "doggystyle"], ["騎乗位", "cowgirl position"], ["座位", "sitting sex"],
+          ["立位", "standing sex"], ["側位", "spooning"], ["アナル", "anal sex"],
+          ["中出し", "creampie"], ["ぶっかけ", "bukkake"], ["顔射", "facial"],
+          ["潮吹き", "squirting"], ["射精", "ejaculation"]
+        ]},
+        { field: "comp", title: "構図", multi: true, options: [
+          ["全身", "full body"], ["上半身", "upper body"], ["顔アップ", "close-up, face focus"],
+          ["足元アップ", "close-up, feet focus"], ["ローアングル", "low angle"],
+          ["ハイアングル", "high angle"], ["横から", "from side"]
+        ]},
+        { field: "bg", title: "背景", multi: false, options: [NONE,
+          ["白背景", "simple background, white background"], ["室内", "indoors"],
+          ["寝室", "bedroom"], ["リビング", "living room"], ["教室", "classroom"],
+          ["オフィス", "office"], ["風呂場", "bathroom"], ["屋外", "outdoors"],
+          ["公園", "park"], ["海辺", "beach"], ["夜の街", "city street at night"],
+          ["旅館の部屋", "japanese inn room"], ["ホテルの部屋", "hotel room"],
+          ["ベッドの上", "on bed"], ["ソファ", "on couch"]
+        ]},
+        { field: "time", title: "時間帯", multi: false, options: [NONE,
+          ["昼", "daytime"], ["夕方", "evening, sunset"], ["夜", "night"]
+        ]}
+      ];
+
+      var OUTFIT_F = [NONE,
+        ["制服", "school uniform"], ["私服", "casual clothes"], ["ワンピース", "dress"],
+        ["メイド服", "maid outfit"], ["バニー", "playboy bunny"], ["水着", "swimsuit"],
+        ["下着", "lingerie"], ["裸", "nude"], ["浴衣", "yukata"], ["着物", "kimono"],
+        ["仕事着（スーツ）", "business suit"], ["ドレス", "evening dress"],
+        ["パジャマ", "pajamas"], ["エプロン", "apron"], ["チャイナドレス", "china dress"]
+      ];
+      var OUTFIT_M = [NONE,
+        ["私服", "casual clothes"], ["スーツ", "business suit"], ["作業着", "work clothes"],
+        ["下着", "boxer shorts"], ["裸", "nude"], ["浴衣", "yukata"], ["パジャマ", "pajamas"]
+      ];
+      var EXPR = [
+        ["笑顔", "smile"], ["赤面", "blush"], ["恥ずかしそう", "embarrassed"],
+        ["困り顔", "troubled"], ["泣き顔", "crying"], ["涙目", "teary eyes"],
+        ["喘ぎ顔", "moaning expression"], ["アヘ顔", "ahegao"], ["恍惚", "ecstatic expression"],
+        ["怒り", "angry"], ["ウインク", "wink"], ["目を閉じる", "closed eyes"],
+        ["口を開ける", "open mouth"], ["舌出し", "tongue out"], ["ハート目", "heart-shaped pupils"],
+        ["汗だく", "sweaty"], ["震え", "trembling"], ["よだれ", "drooling"]
+      ];
+
+      /* 靴下ビルダー */
+      var SOCK_LEN = [NONE,
+        ["フットカバー", "invisible foot cover socks"], ["ノーショウ", "no-show socks"],
+        ["アンクル", "ankle socks"], ["クルー", "crew socks"], ["ハイソックス", "kneehigh socks"],
+        ["サイハイ", "thighhigh socks"], ["タイツ", "tights"], ["パンスト", "pantyhose"],
+        ["素足", "barefoot"]
+      ];
+      var SOCK_COLOR = [NONE,
+        ["白", "white", "#ffffff"], ["黒", "black", "#26262e"], ["グレー", "grey", "#9a9aa5"],
+        ["紺", "navy blue", "#2c3a6e"], ["水色", "light blue", "#a5d8f5"], ["ピンク", "pink", "#f5a8c0"],
+        ["赤", "red", "#d63b4a"], ["茶", "brown", "#8a5a3b"], ["ベージュ", "beige", "#e3d3b8"],
+        ["肌色", "skin-colored", "#f2c9a4"], ["紫", "purple", "#8a6fd6"], ["緑", "green", "#4da35e"]
+      ];
+      var SOCK_PATTERN = [
+        ["無地", "plain"], ["ボーダー", "striped"], ["レース", "lace-trimmed"],
+        ["リブ編み", "ribbed"], ["透け", "sheer"], ["光沢", "glossy"], ["メッシュ", "mesh"],
+        ["ドット", "polka dot"], ["チェック", "plaid"], ["フリル", "frilled"],
+        ["リボン付き", "with ribbon"]
+      ];
+      var SOCK_SOLE = [
+        ["足裏見せ", "show"], ["足裏アップ", "closeup"], ["蒸れ・蒸気", "steam"],
+        ["汗", "sweaty"], ["匂い", "smell"], ["足指の形が透ける", "toeshape"],
+        ["つま先を動かす", "wiggle"], ["脱ぎかけ", "pull"], ["片方だけ脱いでる", "oneoff"]
+      ];
+      var SHOE = [NONE,
+        ["靴なし", "no shoes"], ["ローファー", "loafers"], ["スニーカー", "sneakers"],
+        ["パンプス", "high heels"], ["ブーツ", "boots"], ["サンダル", "sandals"],
+        ["上履き", "uwabaki"], ["スリッパ", "slippers"]
+      ];
+      var SOCK_EMPH = [NONE, ["少し強く { }", "{"], ["強く {{ }}", "{{"]];
+
+      /* 男用 */
+      var MALE_BODY = [NONE,
+        ["普通", "average build"], ["細身", "slim"], ["筋肉質", "muscular"],
+        ["ぽっちゃり", "chubby"], ["恰幅がいい", "heavyset"], ["大柄", "large build"]
+      ];
+      var MALE_ERECT = [NONE,
+        ["通常", "flaccid penis"], ["半勃起", "semi-erect penis"],
+        ["勃起", "erect penis"], ["ガチガチ", "fully erect penis, veiny penis"]
+      ];
+      var MALE_SIZE = [NONE,
+        ["小さい", "small penis"], ["普通", "average-sized penis"],
+        ["大きい", "large penis"], ["極太", "huge thick penis"]
+      ];
+      var MALE_STATE = [NONE,
+        ["ズボンを下ろしてる", "pants pulled down"], ["前を開けてる", "fly open"],
+        ["シャツをはだけてる", "open shirt"], ["全裸", "completely nude"]
+      ];
+
+      var NEG_PRESETS = [
+        ["標準", "lowres, bad anatomy, bad hands, extra digits, fewer digits, extra limbs, missing limbs, deformed, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
+        ["強め（足も）", "lowres, bad anatomy, bad hands, bad feet, extra digits, fewer digits, extra toes, missing toes, fused toes, extra limbs, missing limbs, deformed, poorly drawn face, poorly drawn hands, long neck, cross-eyed, mutation, duplicate, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
+        ["なし", ""]
+      ];
+
+      /* ---------- 状態 ---------- */
+      function newPerson(mainOpen) {
+        return {
+          gender: "f", name: "", title: "", outfit: "", outfitFree: "", expr: [], exprFree: "", free: "",
+          sock: { len: "", color: "", color2: "", color2mode: "border", pattern: [], sole: [], shoe: "", emphasis: "", free: "" },
+          male: { body: "", erect: "", size: "", state: "", free: "" },
+          fold: {
+            main: !!mainOpen, outfit: true, expr: false,
+            sock: true, sock_len: true, sock_color: true, sock_color2: false,
+            sock_color2mode: true, sock_pattern: false, sock_sole: false,
+            sock_shoe: false, sock_emphasis: false,
+            male: true, male_body: false, male_erect: true, male_size: false, male_state: false
+          }
+        };
+      }
+      var state, ui;
+      function resetState() {
+        state = {
+          global: { pose: [], poseFree: "", act: [], actFree: "", comp: [], compFree: "", bg: "", bgFree: "", time: "", timeFree: "", free: "", quality: false },
+          people: [newPerson(true)],
+          negPreset: 0, negFree: ""
+        };
+        ui = {
+          global: true, globalFree: false, neg: false,
+          globalGroups: { pose: true, act: false, comp: false, bg: false, time: false }
+        };
+      }
+      resetState();
+
+      /* ---------- ユーティリティ ---------- */
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function cleanFree(s) {
+        return String(s || "").replace(/\s*\n\s*/g, ", ").replace(/,\s*,+/g, ",").replace(/^[\s,]+|[\s,]+$/g, "").trim();
+      }
+      function joinTags(parts) {
+        return parts.filter(function (p) { return p && String(p).trim(); }).join(", ");
+      }
+
+      /* ---------- チップ生成 ---------- */
+      function chipsHTML(scope, idx, field, options, selected, multi) {
+        var h = '<div class="chips" role="group">';
+        options.forEach(function (opt) {
+          var label = opt[0], value = opt[1], dot = opt[2];
+          var on = multi ? selected.indexOf(value) >= 0 : selected === value;
+          h += '<button type="button" class="chip" aria-pressed="' + on + '"'
+            + ' data-scope="' + scope + '" data-idx="' + idx + '" data-field="' + field + '"'
+            + ' data-multi="' + (multi ? 1 : 0) + '" data-value="' + esc(value) + '">'
+            + (dot ? '<span class="dot" style="background:' + dot + '"></span>' : "")
+            + esc(label) + "</button>";
+        });
+        return h + "</div>";
+      }
+      function labelOf(options, value) {
+        for (var i = 0; i < options.length; i++) {
+          if (options[i][1] === value) return options[i][0];
+        }
+        return value;
+      }
+      function selSummary(options, selected, multi) {
+        if (multi) {
+          if (!selected.length) return "未選択";
+          return selected.map(function (v) { return labelOf(options, v); }).join("、");
+        }
+        return selected ? labelOf(options, selected) : "未選択";
+      }
+      function withFree(summary, free) {
+        var f = cleanFree(free);
+        if (!f) return summary;
+        return summary === "未選択" ? f : summary + "、" + f;
+      }
+      function foldHeadHTML(scope, key, idx, titleHTML, sumKey, summary, open) {
+        return '<button type="button" class="fold-head" aria-expanded="' + !!open + '"'
+          + ' data-fold-toggle data-fold-scope="' + scope + '" data-fold-key="' + key + '" data-idx="' + idx + '">'
+          + '<span class="fold-title">' + titleHTML + "</span>"
+          + '<span class="fold-summary" data-sum="' + sumKey + '">' + esc(summary) + "</span>"
+          + '<span class="chev" aria-hidden="true">▾</span></button>';
+      }
+      /* 折りたたみ付き選択グループ */
+      function groupHTML(scope, idx, title, field, options, selected, multi, foldScope, foldKey, open, sumKey, freeCfg) {
+        var summary = selSummary(options, selected, multi);
+        var freeHTML = "";
+        if (freeCfg) {
+          summary = withFree(summary, freeCfg.value);
+          freeHTML = '<label class="fld free-in">' + esc(title) + 'の自由入力（日本語OK）'
+            + '<input type="text" data-free-scope="' + freeCfg.scope + '" data-free-field="' + freeCfg.field + '"'
+            + ' data-idx="' + idx + '" value="' + esc(freeCfg.value) + '"'
+            + ' placeholder="' + esc(freeCfg.placeholder) + '" autocomplete="off" /></label>';
+        }
+        return '<div class="fold grp-fold' + (open ? " open" : "") + '">'
+          + foldHeadHTML(foldScope, foldKey, idx,
+              esc(title) + (multi ? ' <span class="multi">（複数選べます）</span>' : ""),
+              sumKey, summary, open)
+          + '<div class="fold-body"' + (open ? "" : " hidden") + ">"
+          + chipsHTML(scope, idx, field, options, selected, multi)
+          + freeHTML
+          + "</div></div>";
+      }
+
+      /* ---------- 全体セクション描画 ---------- */
+      function renderGlobal() {
+        var h = "";
+        var freePlaceholders = {
+          pose: "自由入力（日本語OK）例：片足を上げて、足裏をカメラに近づける",
+          act: "自由入力（日本語OK）例：ゆっくり、丁寧に",
+          comp: "自由入力（日本語OK）例：足元を大きく、斜めから",
+          bg: "自由入力（日本語OK）例：窓際、夕日が差し込む部屋",
+          time: "自由入力（日本語OK）例：夕暮れ、薄暗い"
+        };
+        GLOBAL_GROUPS.forEach(function (g) {
+          var freeField = g.field + "Free";
+          var freeCfg = { scope: "global", field: freeField,
+            value: state.global[freeField], placeholder: freePlaceholders[g.field] };
+          h += groupHTML("global", -1, g.title, g.field, g.options, state.global[g.field], g.multi,
+            "global-group", g.field, ui.globalGroups[g.field], "global-group:" + g.field, freeCfg);
+        });
+        document.getElementById("global-groups").innerHTML = h;
+      }
+      /* 静的な折りたたみ（全体／自由入力・おまけ／ネガティブ）の開閉を ui に合わせる */
+      function applyStaticFolds() {
+        [["global-card", ui.global], ["global-free-fold", ui.globalFree], ["neg-fold", ui.neg]]
+          .forEach(function (pair) {
+            var el = document.getElementById(pair[0]);
+            el.classList.toggle("open", !!pair[1]);
+            el.querySelector(":scope > .fold-head").setAttribute("aria-expanded", !!pair[1]);
+            el.querySelector(":scope > .fold-body").hidden = !pair[1];
+          });
+      }
+
+      /* ---------- 人物カード描画 ---------- */
+      function personHTML(p, i) {
+        var isF = p.gender === "f";
+        var open = p.fold.main;
+        var h = '<section class="card person fold' + (open ? " open" : "") + '" data-person="' + i + '">';
+        h += '<div class="person-head">'
+          + '<button type="button" class="fold-head person-fold-head" aria-expanded="' + !!open + '"'
+          + ' data-fold-toggle data-fold-scope="person" data-fold-key="main" data-idx="' + i + '">'
+          + '<span class="person-num">' + (i + 1) + "</span>"
+          + '<span class="person-title-wrap"><span class="fold-title">'
+          + (state.people.length === 1 ? "人物（ソロ）" : "人物" + (i + 1)) + "</span>"
+          + '<span class="fold-summary" data-sum="person:' + i + '">' + esc(personSummary(p)) + "</span></span>"
+          + '<span class="chev" aria-hidden="true">▾</span></button>'
+          + '<div class="gender" role="group" aria-label="性別">'
+          + '<button type="button" class="g-f" data-gender="f" data-idx="' + i + '" aria-pressed="' + isF + '">女</button>'
+          + '<button type="button" class="g-m" data-gender="m" data-idx="' + i + '" aria-pressed="' + !isF + '">男</button>'
+          + "</div>"
+          + (state.people.length > 1
+              ? '<button type="button" class="remove-btn" data-remove="' + i + '">削除</button>' : "")
+          + "</div>";
+        h += '<div class="fold-body"' + (open ? "" : " hidden") + ">";
+
+        h += '<div class="two">'
+          + '<div><label class="fld">キャラ名<input type="text" data-text="name" data-idx="' + i + '" value="' + esc(p.name) + '" placeholder="例：初音ミク / hatsune miku" autocomplete="off" /></label></div>'
+          + '<div><label class="fld">作品名（タイトル）<input type="text" data-text="title" data-idx="' + i + '" value="' + esc(p.title) + '" placeholder="例：ボーカロイド / vocaloid" autocomplete="off" /></label></div>'
+          + "</div>"
+          + '<p class="hint">日本語でも英語でもOK。書いたまま入ります。</p>';
+
+        h += groupHTML("person", i, "服装", "outfit", isF ? OUTFIT_F : OUTFIT_M, p.outfit, false,
+          "person", "outfit", p.fold.outfit, "person-group:" + i + ":outfit",
+          { scope: "person", field: "outfitFree", value: p.outfitFree,
+            placeholder: "自由入力（日本語OK）例：白いブラウスに黒いスカート" });
+        h += groupHTML("person", i, "表情・状態", "expr", EXPR, p.expr, true,
+          "person", "expr", p.fold.expr, "person-group:" + i + ":expr",
+          { scope: "person", field: "exprFree", value: p.exprFree,
+            placeholder: "自由入力（日本語OK）例：とろけた顔、目が潤んでる" });
+
+        if (isF) {
+          var sk = p.sock;
+          h += '<div class="fold sub-box' + (p.fold.sock ? " open" : "") + '">'
+            + foldHeadHTML("person", "sock", i,
+                '靴下 <span class="sock-tag">細かく指定できます</span>',
+                "sock:" + i, sockSummary(p), p.fold.sock)
+            + '<div class="fold-body"' + (p.fold.sock ? "" : " hidden") + ">";
+          h += groupHTML("sock", i, "丈", "len", SOCK_LEN, sk.len, false,
+            "person", "sock_len", p.fold.sock_len, "sock-group:" + i + ":len");
+          h += groupHTML("sock", i, "色", "color", SOCK_COLOR, sk.color, false,
+            "person", "sock_color", p.fold.sock_color, "sock-group:" + i + ":color");
+          h += groupHTML("sock", i, "2色目", "color2", SOCK_COLOR, sk.color2, false,
+            "person", "sock_color2", p.fold.sock_color2, "sock-group:" + i + ":color2");
+          if (sk.color2) {
+            h += groupHTML("sock", i, "2色目の使い方", "color2mode",
+              [["ボーダー（縞）", "border"], ["左右で色違い", "mismatch"]], sk.color2mode, false,
+              "person", "sock_color2mode", p.fold.sock_color2mode, "sock-group:" + i + ":color2mode");
+          }
+          h += groupHTML("sock", i, "柄・質感", "pattern", SOCK_PATTERN, sk.pattern, true,
+            "person", "sock_pattern", p.fold.sock_pattern, "sock-group:" + i + ":pattern");
+          h += groupHTML("sock", i, "足裏・見せ方", "sole", SOCK_SOLE, sk.sole, true,
+            "person", "sock_sole", p.fold.sock_sole, "sock-group:" + i + ":sole");
+          h += groupHTML("sock", i, "靴", "shoe", SHOE, sk.shoe, false,
+            "person", "sock_shoe", p.fold.sock_shoe, "sock-group:" + i + ":shoe");
+          h += groupHTML("sock", i, "靴下の強調", "emphasis", SOCK_EMPH, sk.emphasis, false,
+            "person", "sock_emphasis", p.fold.sock_emphasis, "sock-group:" + i + ":emphasis");
+          h += '<label class="fld free-in">靴下の自由入力（日本語OK）'
+            + '<input type="text" data-free-scope="sock" data-free-field="free" data-idx="' + i + '"'
+            + ' value="' + esc(sk.free) + '" placeholder="自由入力（日本語OK）例：足裏が蒸れてる、つま先が透けてる" autocomplete="off" /></label>';
+          h += "</div></div>";
+        } else {
+          var m = p.male;
+          h += '<div class="fold sub-box' + (p.fold.male ? " open" : "") + '">'
+            + foldHeadHTML("person", "male", i, "男の情報",
+                "male:" + i, maleSummary(p), p.fold.male)
+            + '<div class="fold-body"' + (p.fold.male ? "" : " hidden") + ">";
+          h += groupHTML("male", i, "体型", "body", MALE_BODY, m.body, false,
+            "person", "male_body", p.fold.male_body, "male-group:" + i + ":body");
+          h += groupHTML("male", i, "勃起の段階", "erect", MALE_ERECT, m.erect, false,
+            "person", "male_erect", p.fold.male_erect, "male-group:" + i + ":erect");
+          h += groupHTML("male", i, "サイズ", "size", MALE_SIZE, m.size, false,
+            "person", "male_size", p.fold.male_size, "male-group:" + i + ":size");
+          h += groupHTML("male", i, "服装の状態", "state", MALE_STATE, m.state, false,
+            "person", "male_state", p.fold.male_state, "male-group:" + i + ":state");
+          h += '<label class="fld free-in">男の情報の自由入力（日本語OK）'
+            + '<input type="text" data-free-scope="male" data-free-field="free" data-idx="' + i + '"'
+            + ' value="' + esc(m.free) + '" placeholder="自由入力（日本語OK）例：日焼けしてる、毛深い" autocomplete="off" /></label>';
+          h += "</div></div>";
+        }
+
+        h += '<label class="fld">自由入力（この人物・日本語OK）'
+          + '<textarea rows="2" data-text="free" data-idx="' + i + '" placeholder="自由入力（日本語OK）例：ロングヘア、青い目、巨乳">' + esc(p.free) + "</textarea></label>";
+        h += "</div></section>";
+        return h;
+      }
+
+      function renderPeople() {
+        document.getElementById("people").innerHTML =
+          state.people.map(personHTML).join("");
+        var addBtn = document.getElementById("add-person");
+        addBtn.disabled = state.people.length >= 6;
+        addBtn.textContent = state.people.length >= 6
+          ? "人物は最大6人までです"
+          : "＋ 人物を追加（いま" + state.people.length + "人・最大6人）";
+      }
+
+      function renderNegPresets() {
+        var h = "";
+        NEG_PRESETS.forEach(function (p, i) {
+          h += '<button type="button" class="chip" aria-pressed="' + (state.negPreset === i)
+            + '" data-neg="' + i + '">' + esc(p[0]) + "</button>";
+        });
+        document.getElementById("neg-presets").innerHTML = h;
+      }
+
+      /* ---------- 靴下タグ組み立て ---------- */
+      function sockTags(p) {
+        var s = p.sock;
+        var hasSock = s.len || s.color || s.color2 || s.pattern.length;
+        var tags = [];
+
+        if (s.len === "barefoot") {
+          tags.push("barefoot", "bare feet");
+          s.sole.forEach(function (k) {
+            if (k === "show") tags.push("showing the soles of her bare feet");
+            else if (k === "closeup") tags.push("close-up of the soles of her bare feet");
+            else if (k === "steam") tags.push("steam rising from her bare feet");
+            else if (k === "sweaty") tags.push("sweaty bare feet");
+            else if (k === "smell") tags.push("strong smell from her bare feet, smell lines");
+            else if (k === "wiggle") tags.push("wiggling toes");
+            /* toeshape / pull / oneoff は素足では出さない */
+          });
+        } else if (hasSock || s.sole.length) {
+          var garment = s.len || "socks";
+          var adjs = s.pattern.filter(function (v) { return v !== "striped"; });
+          var striped = s.pattern.indexOf("striped") >= 0;
+          var colorPart = "";
+          var mismatch = s.color && s.color2 && s.color2mode === "mismatch";
+          var border = s.color && s.color2 && s.color2mode === "border";
+
+          if (border) {
+            colorPart = s.color + " and " + s.color2 + " horizontal striped";
+          } else if (s.color) {
+            colorPart = s.color;
+            if (striped) colorPart += " striped";
+          } else if (s.color2) {
+            colorPart = s.color2;
+            if (striped) colorPart += " striped";
+          } else if (striped) {
+            colorPart = "striped";
+          }
+
+          if (mismatch) {
+            tags.push("wearing mismatched " + garment);
+            tags.push(s.color + " " + garment + " on one foot");
+            tags.push(s.color2 + " " + garment + " on the other foot");
+            if (adjs.length) tags.push(adjs.join(" ") + " " + garment);
+          } else {
+            var main = "wearing " + joinTags([colorPart, adjs.join(" "), garment]).replace(/, /g, " ");
+            tags.push(main.replace(/\s+/g, " ").trim());
+          }
+
+          var soleRef = (s.color ? s.color + " " : "") + garment;
+          s.sole.forEach(function (k) {
+            if (k === "show") tags.push("showing the soles of her " + soleRef);
+            else if (k === "closeup") tags.push("close-up of the soles of her " + soleRef);
+            else if (k === "steam") tags.push("steam rising from her " + garment);
+            else if (k === "sweaty") tags.push("sweaty " + garment);
+            else if (k === "smell") tags.push("strong smell from her " + garment + ", smell lines");
+            else if (k === "toeshape") tags.push("toe shape visible through the " + garment);
+            else if (k === "wiggle") tags.push("wiggling toes inside her " + garment);
+            else if (k === "pull") tags.push("partially removed " + garment);
+            else if (k === "oneoff") tags.push("one " + garment + " removed, one bare foot");
+          });
+        }
+
+        if (s.emphasis) {
+          var open = s.emphasis, close = open === "{{" ? "}}" : "}";
+          tags = tags.map(function (t) { return open + t + close; });
+        }
+        if (s.shoe) tags.push(s.shoe);
+        return tags;
+      }
+
+      /* ---------- まとめ組み立て ---------- */
+      function buildMain() {
+        var girls = state.people.filter(function (p) { return p.gender === "f"; }).length;
+        var boys = state.people.length - girls;
+        var counts = [];
+        if (girls) counts.push(girls + (girls > 1 ? "girls" : "girl"));
+        if (boys) counts.push(boys + (boys > 1 ? "boys" : "boy"));
+
+        var g = state.global;
+        var base = joinTags([
+          g.quality ? "masterpiece, best quality, amazing quality" : "",
+          counts.join(", "),
+          g.pose.join(", "), cleanFree(g.poseFree),
+          g.act.join(", "), cleanFree(g.actFree),
+          g.comp.join(", "), cleanFree(g.compFree),
+          g.bg, cleanFree(g.bgFree), g.time, cleanFree(g.timeFree), cleanFree(g.free)
+        ]);
+
+        var chars = state.people.map(function (p) {
+          var nameTitle = "";
+          var name = cleanFree(p.name), title = cleanFree(p.title);
+          if (name && title) nameTitle = name + " (" + title + ")";
+          else nameTitle = name || title;
+
+          var parts = [p.gender === "f" ? "girl" : "boy", nameTitle,
+            p.outfit, cleanFree(p.outfitFree), p.expr.join(", "), cleanFree(p.exprFree)];
+          if (p.gender === "f") {
+            parts.push(sockTags(p).join(", "));
+            parts.push(cleanFree(p.sock.free));
+          } else {
+            parts.push(joinTags([p.male.body, p.male.erect, p.male.size, p.male.state]));
+            parts.push(cleanFree(p.male.free));
+          }
+          parts.push(cleanFree(p.free));
+          return joinTags(parts);
+        });
+
+        return { text: [base].concat(chars).join(" | "), counts: counts.join(", ") };
+      }
+
+      function buildNeg() {
+        return joinTags([NEG_PRESETS[state.negPreset][1], cleanFree(state.negFree)]);
+      }
+
+      /* ---------- 見出しの要約 ---------- */
+      var COLOR2MODE = [["ボーダー（縞）", "border"], ["左右で色違い", "mismatch"]];
+      var SOCK_OPTS = { len: SOCK_LEN, color: SOCK_COLOR, color2: SOCK_COLOR,
+        color2mode: COLOR2MODE, pattern: SOCK_PATTERN, sole: SOCK_SOLE, shoe: SHOE, emphasis: SOCK_EMPH };
+      var MALE_OPTS = { body: MALE_BODY, erect: MALE_ERECT, size: MALE_SIZE, state: MALE_STATE };
+
+      function sockSummary(p) {
+        var sk = p.sock, parts = [];
+        if (sk.len) parts.push(labelOf(SOCK_LEN, sk.len));
+        if (sk.color) parts.push(labelOf(SOCK_COLOR, sk.color));
+        if (sk.color2) parts.push("2色目" + labelOf(SOCK_COLOR, sk.color2)
+          + "（" + labelOf(COLOR2MODE, sk.color2mode) + "）");
+        sk.pattern.forEach(function (v) { parts.push(labelOf(SOCK_PATTERN, v)); });
+        sk.sole.forEach(function (v) { parts.push(labelOf(SOCK_SOLE, v)); });
+        if (sk.shoe) parts.push(labelOf(SHOE, sk.shoe));
+        if (sk.emphasis) parts.push("強調" + sk.emphasis);
+        if (cleanFree(sk.free)) parts.push(cleanFree(sk.free));
+        return parts.length ? parts.join("・") : "未選択";
+      }
+      function maleSummary(p) {
+        var m = p.male, parts = [];
+        if (m.body) parts.push(labelOf(MALE_BODY, m.body));
+        if (m.erect) parts.push(labelOf(MALE_ERECT, m.erect));
+        if (m.size) parts.push(labelOf(MALE_SIZE, m.size));
+        if (m.state) parts.push(labelOf(MALE_STATE, m.state));
+        if (cleanFree(m.free)) parts.push(cleanFree(m.free));
+        return parts.length ? parts.join("・") : "未選択";
+      }
+      function personSummary(p) {
+        var parts = [p.gender === "f" ? "女" : "男"];
+        var name = cleanFree(p.name), title = cleanFree(p.title);
+        if (name || title) parts.push(name && title ? name + "（" + title + "）" : name || title);
+        if (p.outfit) parts.push(labelOf(p.gender === "f" ? OUTFIT_F : OUTFIT_M, p.outfit));
+        if (cleanFree(p.outfitFree)) parts.push(cleanFree(p.outfitFree));
+        p.expr.forEach(function (v) { parts.push(labelOf(EXPR, v)); });
+        if (cleanFree(p.exprFree)) parts.push(cleanFree(p.exprFree));
+        var sub = p.gender === "f" ? sockSummary(p) : maleSummary(p);
+        if (sub !== "未選択") parts.push(sub);
+        if (cleanFree(p.free)) parts.push(cleanFree(p.free));
+        return parts.length > 1 ? parts.join("・") : parts[0] + "・未選択";
+      }
+      function globalSummary() {
+        var parts = [];
+        GLOBAL_GROUPS.forEach(function (g) {
+          var v = state.global[g.field];
+          var txt = withFree(selSummary(g.options, v, g.multi), state.global[g.field + "Free"]);
+          if (txt !== "未選択") parts.push(txt);
+        });
+        if (cleanFree(state.global.free)) parts.push(cleanFree(state.global.free));
+        if (state.global.quality) parts.push("画質タグON");
+        return parts.length ? parts.join("・") : "未選択";
+      }
+      function updateSummaries() {
+        document.querySelectorAll("[data-sum]").forEach(function (el) {
+          var key = el.dataset.sum, seg = key.split(":"), text = "";
+          if (key === "global") text = globalSummary();
+          else if (key === "global-free") {
+            var parts = [];
+            if (cleanFree(state.global.free)) parts.push(cleanFree(state.global.free));
+            if (state.global.quality) parts.push("画質タグON");
+            text = parts.length ? parts.join("・") : "未入力";
+          } else if (key === "neg") {
+            text = NEG_PRESETS[state.negPreset][0]
+              + (cleanFree(state.negFree) ? "・" + cleanFree(state.negFree) : "");
+          } else if (seg[0] === "global-group") {
+            GLOBAL_GROUPS.forEach(function (g) {
+              if (g.field === seg[1]) {
+                text = withFree(selSummary(g.options, state.global[g.field], g.multi),
+                  state.global[g.field + "Free"]);
+              }
+            });
+          } else if (seg[0] === "person") {
+            if (state.people[+seg[1]]) text = personSummary(state.people[+seg[1]]);
+          } else if (seg[0] === "person-group") {
+            var pp = state.people[+seg[1]];
+            if (pp) text = seg[2] === "outfit"
+              ? withFree(selSummary(pp.gender === "f" ? OUTFIT_F : OUTFIT_M, pp.outfit, false), pp.outfitFree)
+              : withFree(selSummary(EXPR, pp.expr, true), pp.exprFree);
+          } else if (seg[0] === "sock") {
+            if (state.people[+seg[1]]) text = sockSummary(state.people[+seg[1]]);
+          } else if (seg[0] === "sock-group") {
+            var sp = state.people[+seg[1]];
+            if (sp) text = selSummary(SOCK_OPTS[seg[2]], sp.sock[seg[2]],
+              seg[2] === "pattern" || seg[2] === "sole");
+          } else if (seg[0] === "male") {
+            if (state.people[+seg[1]]) text = maleSummary(state.people[+seg[1]]);
+          } else if (seg[0] === "male-group") {
+            var mp = state.people[+seg[1]];
+            if (mp) text = selSummary(MALE_OPTS[seg[2]], mp.male[seg[2]], false);
+          }
+          el.textContent = text;
+        });
+      }
+
+      var currentMain = "", currentNeg = "";
+      function updateOutput() {
+        var r = buildMain();
+        currentMain = r.text;
+        currentNeg = buildNeg();
+        document.getElementById("out-main").innerHTML =
+          esc(currentMain).replace(/ \| /g, ' <span class="sep">|</span> ');
+        document.getElementById("out-neg").textContent = currentNeg || "（なし）";
+        document.getElementById("out-counts").textContent = r.counts;
+        document.getElementById("out-chars").textContent = currentMain.length + "文字";
+        document.getElementById("sticky-info").textContent =
+          state.people.length + "人 ・ " + r.counts;
+        updateSummaries();
+      }
+
+      /* ---------- コピー ---------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+      }
+      function copyText(text, label) {
+        function done() { toast(label + "をコピーしました"); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { toast("コピーできませんでした。長押しで選択してください"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else fallback();
+      }
+
+      /* ---------- イベント ---------- */
+      document.addEventListener("click", function (e) {
+        var fh = e.target.closest("[data-fold-toggle]");
+        if (fh) {
+          var fScope = fh.dataset.foldScope, fKey = fh.dataset.foldKey, fIdx = +fh.dataset.idx, open;
+          if (fScope === "section") { ui[fKey] = !ui[fKey]; open = ui[fKey]; }
+          else if (fScope === "global-group") { ui.globalGroups[fKey] = !ui.globalGroups[fKey]; open = ui.globalGroups[fKey]; }
+          else { var fp = state.people[fIdx]; fp.fold[fKey] = !fp.fold[fKey]; open = fp.fold[fKey]; }
+          var foldEl = fh.closest(".fold");
+          foldEl.classList.toggle("open", open);
+          fh.setAttribute("aria-expanded", open);
+          foldEl.querySelector(":scope > .fold-body").hidden = !open;
+          return;
+        }
+
+        var chip = e.target.closest(".chip[data-scope]");
+        if (chip) {
+          var scope = chip.dataset.scope, idx = +chip.dataset.idx,
+              field = chip.dataset.field, value = chip.dataset.value,
+              multi = chip.dataset.multi === "1";
+          var target = scope === "global" ? state.global
+            : scope === "person" ? state.people[idx]
+            : scope === "sock" ? state.people[idx].sock
+            : state.people[idx].male;
+          if (multi) {
+            var arr = target[field], at = arr.indexOf(value);
+            if (at >= 0) arr.splice(at, 1); else arr.push(value);
+            chip.setAttribute("aria-pressed", at < 0);
+          } else {
+            var next = target[field] === value && value !== "" ? "" : value;
+            target[field] = next;
+            var group = chip.parentElement;
+            group.querySelectorAll(".chip").forEach(function (c) {
+              c.setAttribute("aria-pressed", c.dataset.value === next);
+            });
+            /* 2色目の有無で「使い方」行が出入りするので人物だけ描き直す */
+            if (scope === "sock" && field === "color2") renderPeople();
+          }
+          updateOutput();
+          return;
+        }
+
+        var gBtn = e.target.closest("[data-gender]");
+        if (gBtn) {
+          var p = state.people[+gBtn.dataset.idx];
+          if (p.gender !== gBtn.dataset.gender) {
+            p.gender = gBtn.dataset.gender;
+            p.outfit = "";
+            renderPeople();
+            updateOutput();
+          }
+          return;
+        }
+
+        var rm = e.target.closest("[data-remove]");
+        if (rm) {
+          state.people.splice(+rm.dataset.remove, 1);
+          renderPeople();
+          updateOutput();
+          return;
+        }
+
+        var neg = e.target.closest("[data-neg]");
+        if (neg) {
+          state.negPreset = +neg.dataset.neg;
+          renderNegPresets();
+          updateOutput();
+        }
+      });
+
+      document.addEventListener("input", function (e) {
+        var t = e.target;
+        if (t.dataset && t.dataset.freeField) {
+          if (t.dataset.freeScope === "global") state.global[t.dataset.freeField] = t.value;
+          else if (t.dataset.freeScope === "sock") state.people[+t.dataset.idx].sock[t.dataset.freeField] = t.value;
+          else if (t.dataset.freeScope === "male") state.people[+t.dataset.idx].male[t.dataset.freeField] = t.value;
+          else state.people[+t.dataset.idx][t.dataset.freeField] = t.value;
+          updateOutput();
+          return;
+        }
+        if (t.id === "global-free") { state.global.free = t.value; updateOutput(); return; }
+        if (t.id === "neg-free") { state.negFree = t.value; updateOutput(); return; }
+        if (t.dataset && t.dataset.text) {
+          state.people[+t.dataset.idx][t.dataset.text] = t.value;
+          updateOutput();
+        }
+      });
+
+      document.getElementById("quality-toggle").addEventListener("click", function () {
+        state.global.quality = !state.global.quality;
+        this.setAttribute("aria-pressed", state.global.quality);
+        updateOutput();
+      });
+
+      function setAllFolds(open) {
+        ui.global = open; ui.globalFree = open; ui.neg = open;
+        Object.keys(ui.globalGroups).forEach(function (k) { ui.globalGroups[k] = open; });
+        state.people.forEach(function (pp) {
+          Object.keys(pp.fold).forEach(function (k) { pp.fold[k] = open; });
+        });
+        renderGlobal(); renderPeople(); applyStaticFolds(); updateOutput();
+      }
+      document.getElementById("open-all").addEventListener("click", function () { setAllFolds(true); });
+      document.getElementById("close-all").addEventListener("click", function () { setAllFolds(false); });
+
+      document.getElementById("add-person").addEventListener("click", function () {
+        if (state.people.length >= 6) return;
+        state.people.push(newPerson(false));
+        renderPeople();
+        updateOutput();
+        var cards = document.querySelectorAll(".person");
+        cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("copy-main").addEventListener("click", function () { copyText(currentMain, "まとめ"); });
+      document.getElementById("sticky-copy").addEventListener("click", function () { copyText(currentMain, "まとめ"); });
+      document.getElementById("copy-neg").addEventListener("click", function () { copyText(currentNeg, "ネガティブ"); });
+
+      var modal = document.getElementById("modal-wrap");
+      document.getElementById("clear-all").addEventListener("click", function () { modal.classList.add("open"); });
+      document.getElementById("modal-cancel").addEventListener("click", function () { modal.classList.remove("open"); });
+      modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("open"); });
+      document.getElementById("modal-ok").addEventListener("click", function () {
+        modal.classList.remove("open");
+        resetState();
+        document.getElementById("global-free").value = "";
+        document.getElementById("neg-free").value = "";
+        document.getElementById("quality-toggle").setAttribute("aria-pressed", "false");
+        renderGlobal(); renderPeople(); renderNegPresets(); applyStaticFolds(); updateOutput();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast("クリアしました");
+      });
+
+      /* ---------- 初期描画 ---------- */
+      renderGlobal();
+      renderPeople();
+      renderNegPresets();
+      applyStaticFolds();
+      updateOutput();
+    </script>
+  </body>
+</html>
