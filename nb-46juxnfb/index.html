@@ -154,6 +154,67 @@
       .hint { font-size: .76rem; color: var(--sub); margin: 6px 2px 0; }
       label.fld.free-in { margin-top: 10px; font-size: .8rem; }
       label.fld.free-in input { margin-top: 4px; }
+      /* 強度（自由枠の下の折りたたみ・初期OFF） */
+      .free-block > label.fld { margin-top: 10px; }
+      .strength-fold {
+        margin-top: 8px; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--card2); padding: 0 10px;
+      }
+      .sub-box .strength-fold { background: var(--card); }
+      .build-box .strength-fold { background: var(--card2); }
+      .strength-fold > .fold-head { min-height: 42px; padding: 4px 0; }
+      .strength-fold > .fold-head .fold-title { font-size: .9rem; }
+      .strength-fold.is-on > .fold-head .fold-summary { color: var(--accent); font-weight: 900; }
+      .sub-box .strength-fold.is-on > .fold-head .fold-summary { color: var(--teal); }
+      .strength-body { padding: 2px 0 12px; }
+      .strength-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+      .strength-toggle {
+        flex: none; appearance: none; cursor: pointer; font: inherit; font-size: .92rem; font-weight: 900;
+        min-width: 116px; min-height: 46px; padding: 10px 14px; border-radius: 999px;
+        border: 2px solid var(--line); background: var(--card); color: var(--sub);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sub-box .strength-toggle { background: var(--card2); }
+      .strength-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .sub-box .strength-toggle[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .sub-box .strength-toggle[aria-pressed="true"] { color: #0b2b2a; }
+      }
+      .strength-targets { flex: 1 1 230px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .strength-target {
+        appearance: none; cursor: pointer; font: inherit; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+        min-height: 46px; padding: 6px 3px; line-height: 1.25;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sub-box .strength-target { background: var(--card2); }
+      .strength-target .st-name { font-size: .84rem; font-weight: 900; text-align: center; overflow-wrap: anywhere; }
+      .strength-target .st-sub { font-size: .68rem; font-weight: 700; color: var(--sub); }
+      .strength-target[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .strength-target[aria-pressed="true"] .st-sub { color: var(--accent-ink); }
+      .sub-box .strength-target[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .sub-box .strength-target[aria-pressed="true"] .st-sub { color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .sub-box .strength-target[aria-pressed="true"],
+        .sub-box .strength-target[aria-pressed="true"] .st-sub { color: #0b2b2a; }
+      }
+      .strength-slider-row { display: flex; align-items: center; gap: 7px; margin-top: 10px; }
+      .strength-slider-row .ws { flex: none; font-size: .8rem; font-weight: 900; color: var(--sub); }
+      input[type="range"].strength-range {
+        flex: 1; min-width: 56px; height: 42px; margin: 0; padding: 0;
+        accent-color: var(--accent); cursor: pointer; background: transparent;
+      }
+      .sub-box input[type="range"].strength-range { accent-color: var(--teal); }
+      .strength-val {
+        flex: none; appearance: none; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 700;
+        font-variant-numeric: tabular-nums; min-width: 58px; min-height: 42px; padding: 8px 6px;
+        border-radius: 9px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sub-box .strength-val { background: var(--card2); }
+      .strength-fold.is-off .strength-targets,
+      .strength-fold.is-off .strength-slider-row { opacity: .5; }
 
       /* 人物カード */
       .person-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -192,7 +253,7 @@
       .sub-box .grp-fold { border-top-color: var(--line); }
       .sub-box .chip { background: var(--card); }
       .sub-box input[type="text"], .sub-box textarea { background: var(--card); }
-      .sub-box label.fld.free-in { margin-bottom: 10px; }
+      .sub-box .free-block { margin-bottom: 10px; }
       .sub-box .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
       @media (prefers-color-scheme: dark) {
         .sub-box .chip[aria-pressed="true"] { color: #0b2b2a; }
@@ -345,6 +406,7 @@
         選んでいくと一番下に、NovelAIの箱ごとの<strong>まとめ</strong>が出ます。箱ごとにコピーして、それぞれの箱に貼るだけです。
         自由入力は<strong>日本語のままでOK</strong>（NovelAI側で変換されます）。選択肢の分は英語タグで入ります。
         各項目は見出しをタップすると開閉できます。閉じていても、選んだ内容は見出しの横に出ます。
+        各自由枠の下には<strong>「強度」</strong>の折りたたみがあります（初期はOFF）。開いて<strong>「強度 ON」</strong>にすると、対象（<strong>ポーズのみ／自由枠のみ／ポーズ全体</strong>のように、その括りの名前で出ます）とバー（0.50〜1.50、数値タップで標準の1.00に戻ります）で、その部分の効き具合を強めたり弱めたりできます。
       </p>
       <div class="fold-controls">
         <button type="button" id="open-all">すべて開く</button>
@@ -372,8 +434,11 @@
               <div class="chips">
                 <button type="button" class="chip" id="quality-toggle" aria-pressed="false">画質タグを先頭に入れる</button>
               </div>
-              <label class="fld" for="global-free">自由入力（全体・日本語OK）</label>
-              <textarea id="global-free" rows="2" placeholder="自由入力（日本語OK）例：夕日の差し込む部屋、映画みたいな光"></textarea>
+              <div class="free-block" id="global-free-block">
+                <label class="fld" for="global-free">自由入力（全体・日本語OK）</label>
+                <textarea id="global-free" rows="2" placeholder="自由入力（日本語OK）例：夕日の差し込む部屋、映画みたいな光"></textarea>
+                <div id="global-free-strength"></div>
+              </div>
             </div>
           </div>
           <div class="fold grp-fold" id="neg-fold">
@@ -384,8 +449,11 @@
             </button>
             <div class="fold-body" hidden>
               <div class="chips" id="neg-presets"></div>
-              <label class="fld free-in" for="neg-free">ネガティブの自由入力（日本語OK）</label>
-              <input type="text" id="neg-free" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" />
+              <div class="free-block" id="neg-free-block">
+                <label class="fld free-in" for="neg-free">ネガティブの自由入力（日本語OK）</label>
+                <input type="text" id="neg-free" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" />
+                <div id="neg-free-strength"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -594,7 +662,8 @@
       function newSockBuild() {
         return { len: "", lenFree: "", color: "", colorFree: "", color2: "", color2Free: "",
           color2mode: "border", color2modeFree: "", pattern: [], patternFree: "",
-          material: [], materialFree: "", trim: [], trimFree: "", state: [], stateFree: "" };
+          material: [], materialFree: "", trim: [], trimFree: "", state: [], stateFree: "",
+          free: "", strMeta: {} };
       }
       var SOCK_BUILD_KEYS = ["base", "cover", "leftBase", "rightBase", "leftCover", "rightCover"];
       var SOCK_PART_FIELDS = ["len", "color", "color2", "color2mode", "pattern", "material", "trim", "state"];
@@ -603,7 +672,7 @@
           && !b.trim.length && !b.state.length
           && !cleanFree(b.lenFree) && !cleanFree(b.colorFree) && !cleanFree(b.color2Free)
           && !cleanFree(b.patternFree) && !cleanFree(b.materialFree)
-          && !cleanFree(b.trimFree) && !cleanFree(b.stateFree);
+          && !cleanFree(b.trimFree) && !cleanFree(b.stateFree) && !cleanFree(b.free);
       }
       function copySockBuild(dst, src) {
         var c = JSON.parse(JSON.stringify(src));
@@ -647,15 +716,15 @@
       function newPerson(mainOpen) {
         var person = {
           gender: "f", name: "", title: "", outfit: "", outfitFree: "", expr: [], exprFree: "", free: "",
-          negPreset: 0, negFree: "",
+          negPreset: 0, negFree: "", strMeta: {},
           sock: { asym: false, coverOn: false,
             builds: { base: newSockBuild(), cover: newSockBuild(),
               leftBase: newSockBuild(), rightBase: newSockBuild(),
               leftCover: newSockBuild(), rightCover: newSockBuild() },
             sole: [], soleFree: "", steam: "", steamFree: "",
             shoe: "", shoeFree: "", shoeColor: "", shoeColorFree: "",
-            emphasis: "", emphasisFree: "", free: "" },
-          male: { body: "", erect: "", size: "", state: "", free: "" },
+            emphasis: "", emphasisFree: "", free: "", strMeta: {} },
+          male: { body: "", bodyFree: "", erect: "", erectFree: "", size: "", sizeFree: "", state: "", stateFree: "", free: "", strMeta: {} },
           fold: {
             main: !!mainOpen, outfit: true, expr: false, neg: false,
             sock: true, sock_sole: false, sock_steam: false,
@@ -675,9 +744,9 @@
       var state, ui;
       function resetState() {
         state = {
-          global: { pose: [], poseFree: "", act: [], actFree: "", comp: [], compFree: "", bg: "", bgFree: "", time: "", timeFree: "", free: "", quality: false },
+          global: { pose: [], poseFree: "", act: [], actFree: "", comp: [], compFree: "", bg: "", bgFree: "", time: "", timeFree: "", free: "", quality: false, strMeta: {} },
           people: [newPerson(true)],
-          negPreset: 0, negFree: ""
+          negPreset: 0, negFree: "", strMeta: {}
         };
         ui = {
           global: true, globalFree: false, neg: false, combined: false,
@@ -696,6 +765,124 @@
       }
       function joinTags(parts) {
         return parts.filter(function (p) { return p && String(p).trim(); }).join(", ");
+      }
+      /* 強度（各括りに1つ。container.strMeta[key] = {on, target, w, open}）
+         初期OFF・折りたたみは閉じた状態。対象は section（ポーズのみ等）／
+         free（自由枠のみ）／all（ポーズ全体等＝両方）。バーは1つを共有する。 */
+      function strMetaOf(container, key) {
+        if (!container.strMeta) container.strMeta = {};
+        if (!container.strMeta[key])
+          container.strMeta[key] = { on: false, target: "all", w: 1, open: false };
+        return container.strMeta[key];
+      }
+      /* NovelAIの数値強調で包む（標準1.00ならそのまま） */
+      function wrapWeight(chunk, w) {
+        if (!chunk || Math.abs(w - 1) < 0.001) return chunk || "";
+        return w.toFixed(2) + "::" + chunk + " ::";
+      }
+      /* 括りの選択タグと自由枠に、対象に応じて強度をかける。
+         OFF・1.00ならそのまま。「○○全体」は両方を1つの塊として包む。 */
+      function applyStrength(container, key, sectionChunk, freeChunk) {
+        var m = strMetaOf(container, key);
+        if (!m.on || Math.abs(m.w - 1) < 0.001)
+          return joinTags([sectionChunk, freeChunk]);
+        if (m.target === "section")
+          return joinTags([wrapWeight(sectionChunk, m.w), freeChunk]);
+        if (m.target === "free")
+          return joinTags([sectionChunk, wrapWeight(freeChunk, m.w)]);
+        return wrapWeight(joinTags([sectionChunk, freeChunk]), m.w);
+      }
+      /* 靴下の部品のように語単位で包む場合の倍率（対象に含まれる側だけ） */
+      function sectionWeight(container, key) {
+        var m = strMetaOf(container, key);
+        return m.on && m.target !== "free" ? m.w : 1;
+      }
+      function freeWeight(container, key) {
+        var m = strMetaOf(container, key);
+        return m.on && m.target !== "section" ? m.w : 1;
+      }
+      /* 「○○全体」の表示名。sectionLabel（「ポーズのみ」等）から括り名を取り出す。
+         「全体の選択肢のみ」だけは「全体全体」にならないよう「ベース全体」にする。 */
+      function allLabel(sectionLabel) {
+        if (!sectionLabel) return "括り全体";
+        if (sectionLabel === "全体の選択肢のみ") return "ベース全体";
+        return sectionLabel.replace(/の選択肢のみ$/, "").replace(/のみ$/, "") + "全体";
+      }
+      function targetLabel(m, sectionLabel) {
+        return m.target === "section" ? (sectionLabel || "括りのみ")
+          : m.target === "free" ? "自由枠のみ" : allLabel(sectionLabel);
+      }
+      /* 強度の折りたたみ見出しの要約 */
+      function strSummary(m, sectionLabel) {
+        return m.on ? "ON・" + targetLabel(m, sectionLabel) + "・" + m.w.toFixed(2) : "OFF";
+      }
+      /* 括りの見出し要約に付ける強度の状態（OFFなら何も付けない） */
+      function strNote(container, key, sectionLabel) {
+        var m = strMetaOf(container, key);
+        return m.on ? "（強度ON・" + targetLabel(m, sectionLabel) + "・" + m.w.toFixed(2) + "）" : "";
+      }
+      function withStrNote(text, container, key, sectionLabel) {
+        return text + strNote(container, key, sectionLabel);
+      }
+      /* 見出し要約用の自由枠（そのまま） */
+      function freeSummary(container, field) { return cleanFree(container[field]); }
+      function resolveFreeContainer(scope, idx) {
+        if (scope === "global") return state.global;
+        if (scope === "root") return state;
+        if (scope.indexOf("sockbuild:") === 0)
+          return state.people[idx].sock.builds[scope.slice(10)];
+        if (scope === "sock") return state.people[idx].sock;
+        if (scope === "male") return state.people[idx].male;
+        return state.people[idx];
+      }
+      /* 自由枠の下の「強度」折りたたみ: 強度ON/OFF＋対象3択＋共有バー */
+      function strengthFoldHTML(scope, idx, key, container, sectionLabel) {
+        var m = strMetaOf(container, key);
+        var attrs = ' data-str-scope="' + scope + '" data-str-key="' + key + '" data-idx="' + idx + '"';
+        var targets = [["section", sectionLabel, ""], ["free", "自由枠のみ", ""],
+          ["all", allLabel(sectionLabel), "両方"]];
+        var chips = targets.map(function (t) {
+          return '<button type="button" class="strength-target" data-str-target="' + t[0] + '"' + attrs
+            + ' aria-pressed="' + (m.target === t[0]) + '" aria-label="強度の対象 ' + esc(t[1]) + '">'
+            + '<span class="st-name">' + esc(t[1]) + "</span>"
+            + (t[2] ? '<span class="st-sub">' + t[2] + "</span>" : "") + "</button>";
+        }).join("");
+        return '<div class="fold strength-fold' + (m.open ? " open" : "") + (m.on ? " is-on" : " is-off") + '"'
+          + ' data-str-label="' + esc(sectionLabel) + '">'
+          + '<button type="button" class="fold-head" data-str-fold' + attrs
+          + ' aria-expanded="' + m.open + '">'
+          + '<span class="fold-title">強度</span>'
+          + '<span class="fold-summary" data-str-summary>' + esc(strSummary(m, sectionLabel)) + "</span>"
+          + '<span class="chev" aria-hidden="true">▾</span></button>'
+          + '<div class="fold-body strength-body"' + (m.open ? "" : " hidden") + ">"
+          + '<div class="strength-top">'
+          + '<button type="button" class="strength-toggle" data-str-toggle' + attrs
+          + ' aria-pressed="' + m.on + '" aria-label="強度をかけるかどうか">'
+          + (m.on ? "強度 ON" : "強度 OFF") + "</button>"
+          + '<div class="strength-targets" role="group" aria-label="強度の対象">' + chips + "</div>"
+          + "</div>"
+          + '<div class="strength-slider-row">'
+          + '<span class="ws" aria-hidden="true">弱</span>'
+          + '<input type="range" class="strength-range" data-str-weight' + attrs
+          + ' min="0.5" max="1.5" step="0.05" value="' + m.w + '" aria-label="強度の強さ" />'
+          + '<span class="ws" aria-hidden="true">強</span>'
+          + '<button type="button" class="strength-val" data-str-reset' + attrs
+          + ' title="タップで標準（1.00）に戻す" aria-label="強度' + m.w.toFixed(2) + '、タップで標準の1.00に戻す">'
+          + m.w.toFixed(2) + "</button></div>"
+          + "</div></div>";
+      }
+      /* ラベル付き自由枠＋下の強度折りたたみをひとまとめに。
+         strCfg = {key, label}（labelは対象の「○○のみ」） */
+      function freeFieldHTML(labelText, inputHTML, scope, idx, field, container, labelClass, strCfg) {
+        return '<div class="free-block">'
+          + '<label class="fld ' + (labelClass || "free-in") + '">' + esc(labelText) + inputHTML + "</label>"
+          + (strCfg ? strengthFoldHTML(scope, idx, strCfg.key, container, strCfg.label) : "")
+          + "</div>";
+      }
+      function freeInputHTML(scope, idx, field, value, placeholder) {
+        return '<input type="text" data-free-scope="' + scope + '" data-free-field="' + field + '"'
+          + ' data-idx="' + idx + '" value="' + esc(value) + '"'
+          + ' placeholder="' + esc(placeholder) + '" autocomplete="off" />';
       }
 
       /* ---------- チップ生成 ---------- */
@@ -725,8 +912,8 @@
         }
         return selected ? labelOf(options, selected) : "未選択";
       }
-      function withFree(summary, free) {
-        var f = cleanFree(free);
+      function withFree(summary, container, field) {
+        var f = freeSummary(container, field);
         if (!f) return summary;
         return summary === "未選択" ? f : summary + "、" + f;
       }
@@ -737,16 +924,17 @@
           + '<span class="fold-summary" data-sum="' + sumKey + '">' + esc(summary) + "</span>"
           + '<span class="chev" aria-hidden="true">▾</span></button>';
       }
-      /* 折りたたみ付き選択グループ */
+      /* 折りたたみ付き選択グループ（自由枠の下に強度折りたたみ付き） */
       function groupHTML(scope, idx, title, field, options, selected, multi, foldScope, foldKey, open, sumKey, freeCfg, note) {
         var summary = selSummary(options, selected, multi);
         var freeHTML = "";
         if (freeCfg) {
-          summary = withFree(summary, freeCfg.value);
-          freeHTML = '<label class="fld free-in">' + esc(title) + 'の自由入力（日本語OK）'
-            + '<input type="text" data-free-scope="' + freeCfg.scope + '" data-free-field="' + freeCfg.field + '"'
-            + ' data-idx="' + idx + '" value="' + esc(freeCfg.value) + '"'
-            + ' placeholder="' + esc(freeCfg.placeholder) + '" autocomplete="off" /></label>';
+          summary = withFree(summary, freeCfg.container, freeCfg.field);
+          summary = withStrNote(summary, freeCfg.container, field, title + "のみ");
+          freeHTML = freeFieldHTML(title + "の自由入力（日本語OK）",
+            freeInputHTML(freeCfg.scope, idx, freeCfg.field, freeCfg.value, freeCfg.placeholder),
+            freeCfg.scope, idx, freeCfg.field, freeCfg.container, null,
+            { key: field, label: title + "のみ" });
         }
         return '<div class="fold grp-fold' + (open ? " open" : "") + '">'
           + foldHeadHTML(foldScope, foldKey, idx,
@@ -771,12 +959,19 @@
         };
         GLOBAL_GROUPS.forEach(function (g) {
           var freeField = g.field + "Free";
-          var freeCfg = { scope: "global", field: freeField,
+          var freeCfg = { scope: "global", field: freeField, container: state.global,
             value: state.global[freeField], placeholder: freePlaceholders[g.field] };
           h += groupHTML("global", -1, g.title, g.field, g.options, state.global[g.field], g.multi,
-            "global-group", g.field, ui.globalGroups[g.field], "global-group:" + g.field, freeCfg);
+            "global-group", g.field, ui.globalGroups[g.field], "global-group:" + g.field, freeCfg, null);
         });
         document.getElementById("global-groups").innerHTML = h;
+      }
+      /* 静的な自由枠（全体・ベースネガティブ）の強度折りたたみを描く */
+      function renderStaticStrength() {
+        document.getElementById("global-free-strength").innerHTML =
+          strengthFoldHTML("global", -1, "free", state.global, "全体の選択肢のみ");
+        document.getElementById("neg-free-strength").innerHTML =
+          strengthFoldHTML("root", -1, "neg", state, "ネガティブのみ");
       }
       /* 静的な折りたたみ（全体／自由入力・おまけ／ネガティブ）の開閉を ui に合わせる */
       function applyStaticFolds() {
@@ -799,12 +994,12 @@
           return groupHTML(scope, i, gTitle, field, options, b[field], multi,
             "person", "sock_" + key + "_" + field, p.fold["sock_" + key + "_" + field],
             "sockbuild:" + i + ":" + key + ":" + field,
-            { scope: scope, field: field + "Free", value: b[field + "Free"], placeholder: placeholder },
+            { scope: scope, field: field + "Free", container: b, value: b[field + "Free"], placeholder: placeholder },
             note);
         }
         var h = '<div class="fold build-box' + (open ? " open" : "") + '">'
           + foldHeadHTML("person", "sockbuild_" + key, i, esc(title),
-              "sockbuild-head:" + i + ":" + key, buildSummary(b), open)
+              "sockbuild-head:" + i + ":" + key, buildSummary(b, title + "のみ"), open)
           + '<div class="fold-body"' + (open ? "" : " hidden") + ">";
         if (isCover) {
           h += '<p class="sock-note">ベースの上に重ねて履く靴下です。足裏の指定はこのカバコ側の足裏になります。</p>';
@@ -830,6 +1025,9 @@
           h += grp("state", "状態", SOCK_STATE, true,
             "自由入力（日本語OK）例：足裏に汗、蒸気が濃い");
         }
+        h += freeFieldHTML(title + "の自由入力（日本語OK）",
+          freeInputHTML(scope, i, "free", b.free, "自由入力（日本語OK）例：この靴下だけ少し透けてる"),
+          scope, i, "free", b, null, { key: "whole", label: title + "のみ" });
         return h + "</div></div>";
       }
 
@@ -862,12 +1060,12 @@
 
         h += groupHTML("person", i, "服装", "outfit", isF ? OUTFIT_F : OUTFIT_M, p.outfit, false,
           "person", "outfit", p.fold.outfit, "person-group:" + i + ":outfit",
-          { scope: "person", field: "outfitFree", value: p.outfitFree,
-            placeholder: "自由入力（日本語OK）例：白いブラウスに黒いスカート" });
+          { scope: "person", field: "outfitFree", container: p, value: p.outfitFree,
+            placeholder: "自由入力（日本語OK）例：白いブラウスに黒いスカート" }, null);
         h += groupHTML("person", i, "表情・状態", "expr", EXPR, p.expr, true,
           "person", "expr", p.fold.expr, "person-group:" + i + ":expr",
-          { scope: "person", field: "exprFree", value: p.exprFree,
-            placeholder: "自由入力（日本語OK）例：とろけた顔、目が潤んでる" });
+          { scope: "person", field: "exprFree", container: p, value: p.exprFree,
+            placeholder: "自由入力（日本語OK）例：とろけた顔、目が潤んでる" }, null);
 
         if (isF) {
           var sk = p.sock;
@@ -895,29 +1093,29 @@
           });
           h += groupHTML("sock", i, "足裏・見せ方", "sole", soleOpts, sk.sole, true,
             "person", "sock_sole", p.fold.sock_sole, "sockcommon:" + i + ":sole",
-            { scope: "sock", field: "soleFree", value: sk.soleFree,
+            { scope: "sock", field: "soleFree", container: sk, value: sk.soleFree,
               placeholder: "自由入力（日本語OK）例：足裏をカメラに近づける" },
             "足裏の指定は一番外側の靴下（カバコONならカバコ）の足裏として入ります。");
           h += groupHTML("sock", i, "蒸気の強さ", "steam", SOCK_STEAM, sk.steam, false,
             "person", "sock_steam", p.fold.sock_steam, "sockcommon:" + i + ":steam",
-            { scope: "sock", field: "steamFree", value: sk.steamFree,
-              placeholder: "自由入力（日本語OK）例：蒸気がもうもうと上がる" });
+            { scope: "sock", field: "steamFree", container: sk, value: sk.steamFree,
+              placeholder: "自由入力（日本語OK）例：蒸気がもうもうと上がる" }, null);
           h += groupHTML("sock", i, "靴", "shoe", SHOE, sk.shoe, false,
             "person", "sock_shoe", p.fold.sock_shoe, "sockcommon:" + i + ":shoe",
-            { scope: "sock", field: "shoeFree", value: sk.shoeFree,
-              placeholder: "自由入力（日本語OK）例：脱いだ靴が横にある" });
+            { scope: "sock", field: "shoeFree", container: sk, value: sk.shoeFree,
+              placeholder: "自由入力（日本語OK）例：脱いだ靴が横にある" }, null);
           h += groupHTML("sock", i, "靴の色", "shoeColor", SHOE_COLOR, sk.shoeColor, false,
             "person", "sock_shoeColor", p.fold.sock_shoeColor, "sockcommon:" + i + ":shoeColor",
-            { scope: "sock", field: "shoeColorFree", value: sk.shoeColorFree,
-              placeholder: "自由入力（日本語OK）例：少し汚れた色" });
+            { scope: "sock", field: "shoeColorFree", container: sk, value: sk.shoeColorFree,
+              placeholder: "自由入力（日本語OK）例：少し汚れた色" }, null);
           h += groupHTML("sock", i, "靴下の強調", "emphasis", SOCK_EMPH, sk.emphasis, false,
             "person", "sock_emphasis", p.fold.sock_emphasis, "sockcommon:" + i + ":emphasis",
-            { scope: "sock", field: "emphasisFree", value: sk.emphasisFree,
+            { scope: "sock", field: "emphasisFree", container: sk, value: sk.emphasisFree,
               placeholder: "自由入力（日本語OK）例：靴下が主役、足元に注目" },
             "靴下まわりのタグ全体にNovelAIの強調記法が付きます。");
-          h += '<label class="fld free-in">靴下の自由入力（日本語OK）'
-            + '<input type="text" data-free-scope="sock" data-free-field="free" data-idx="' + i + '"'
-            + ' value="' + esc(sk.free) + '" placeholder="自由入力（日本語OK）例：足裏が蒸れてる、つま先が透けてる" autocomplete="off" /></label>';
+          h += freeFieldHTML("靴下の自由入力（日本語OK）",
+            freeInputHTML("sock", i, "free", sk.free, "自由入力（日本語OK）例：足裏が蒸れてる、つま先が透けてる"),
+            "sock", i, "free", sk, null, { key: "whole", label: "靴下のみ" });
           h += "</div></div>";
         } else {
           var m = p.male;
@@ -926,26 +1124,36 @@
                 "male:" + i, maleSummary(p), p.fold.male)
             + '<div class="fold-body"' + (p.fold.male ? "" : " hidden") + ">";
           h += groupHTML("male", i, "体型", "body", MALE_BODY, m.body, false,
-            "person", "male_body", p.fold.male_body, "male-group:" + i + ":body");
+            "person", "male_body", p.fold.male_body, "male-group:" + i + ":body",
+            { scope: "male", field: "bodyFree", container: m, value: m.bodyFree,
+              placeholder: "自由入力（日本語OK）例：お腹が少し出てる" });
           h += groupHTML("male", i, "勃起の段階", "erect", MALE_ERECT, m.erect, false,
-            "person", "male_erect", p.fold.male_erect, "male-group:" + i + ":erect");
+            "person", "male_erect", p.fold.male_erect, "male-group:" + i + ":erect",
+            { scope: "male", field: "erectFree", container: m, value: m.erectFree,
+              placeholder: "自由入力（日本語OK）例：先走りが出てる" });
           h += groupHTML("male", i, "サイズ", "size", MALE_SIZE, m.size, false,
-            "person", "male_size", p.fold.male_size, "male-group:" + i + ":size");
+            "person", "male_size", p.fold.male_size, "male-group:" + i + ":size",
+            { scope: "male", field: "sizeFree", container: m, value: m.sizeFree,
+              placeholder: "自由入力（日本語OK）例：太くて長い" });
           h += groupHTML("male", i, "服装の状態", "state", MALE_STATE, m.state, false,
-            "person", "male_state", p.fold.male_state, "male-group:" + i + ":state");
-          h += '<label class="fld free-in">男の情報の自由入力（日本語OK）'
-            + '<input type="text" data-free-scope="male" data-free-field="free" data-idx="' + i + '"'
-            + ' value="' + esc(m.free) + '" placeholder="自由入力（日本語OK）例：日焼けしてる、毛深い" autocomplete="off" /></label>';
+            "person", "male_state", p.fold.male_state, "male-group:" + i + ":state",
+            { scope: "male", field: "stateFree", container: m, value: m.stateFree,
+              placeholder: "自由入力（日本語OK）例：シャツのボタンが外れてる" });
+          h += freeFieldHTML("男の情報の自由入力（日本語OK）",
+            freeInputHTML("male", i, "free", m.free, "自由入力（日本語OK）例：日焼けしてる、毛深い"),
+            "male", i, "free", m, null, { key: "whole", label: "男の情報のみ" });
           h += "</div></div>";
         }
 
-        h += '<label class="fld">自由入力（この人物・日本語OK）'
-          + '<textarea rows="2" data-text="free" data-idx="' + i + '" placeholder="自由入力（日本語OK）例：ロングヘア、青い目、巨乳">' + esc(p.free) + "</textarea></label>";
+        h += freeFieldHTML("自由入力（この人物・日本語OK）",
+          '<textarea rows="2" data-free-scope="person" data-free-field="free" data-idx="' + i
+            + '" placeholder="自由入力（日本語OK）例：ロングヘア、青い目、巨乳">' + esc(p.free) + "</textarea>",
+          "person", i, "free", p, "", { key: "free", label: "人物の選択肢のみ" });
 
         h += '<div class="fold grp-fold' + (p.fold.neg ? " open" : "") + '">'
           + foldHeadHTML("person", "neg", i, "ネガティブ（除外したい要素）",
               "person-neg:" + i, charNegSummary(p), p.fold.neg)
-          + '<div class="fold-body"' + (p.fold.neg ? "" : " hidden") + ">"
+          + '<div class="fold-body"' + (p.fold.neg ? "" : " hidden") + ">" 
           + '<div class="chips" role="group">'
           + CHAR_NEG_PRESETS.map(function (preset, pi) {
               return '<button type="button" class="chip" aria-pressed="' + (p.negPreset === pi)
@@ -953,9 +1161,9 @@
             }).join("")
           + "</div>"
           + '<p class="hint">このキャラの「除外したい要素」に入る分です。ベースのネガティブとは別で、指定なしなら空のままです。</p>'
-          + '<label class="fld free-in">ネガティブの自由入力（日本語OK）'
-          + '<input type="text" data-free-scope="person" data-free-field="negFree" data-idx="' + i + '"'
-          + ' value="' + esc(p.negFree) + '" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" /></label>'
+          + freeFieldHTML("ネガティブの自由入力（日本語OK）",
+              freeInputHTML("person", i, "negFree", p.negFree, "自由入力（日本語OK）例：extra toes, blurry feet"),
+              "person", i, "negFree", p, null, { key: "neg", label: "ネガティブのみ" })
           + "</div></div>";
 
         h += "</div></section>";
@@ -984,16 +1192,21 @@
       /* ---------- 靴下タグ組み立て ---------- */
       /* 1組分の靴下の名詞句（例: white and red horizontal striped ribbed ankle socks） */
       function sockBuildInfo(b) {
-        var bare = b.len === "barefoot";
-        var has = !!(b.len || b.color || b.color2 || b.pattern.length
-          || b.material.length || b.trim.length || b.state.length);
-        var garment = bare ? "bare feet" : (b.len || "socks");
+        /* 部品の強度（対象がその部品を含むとき）はその部品の語を包む */
+        function wOf(key) { return sectionWeight(b, key); }
+        var len = b.len, color = b.color, color2 = b.color2, mode = b.color2mode,
+            patternAll = b.pattern, material = b.material,
+            trim = b.trim, stateSel = b.state;
+        var bare = len === "barefoot";
+        var has = !!(len || color || color2 || patternAll.length
+          || material.length || trim.length || stateSel.length);
+        var garment = bare ? "bare feet" : (len || "socks");
         var np;
         if (bare) {
-          np = "bare feet";
+          np = wrapWeight("bare feet", wOf("len"));
         } else {
-          var border = b.color && b.color2 && b.color2mode === "border";
-          var pattern = b.pattern.slice();
+          var border = color && color2 && mode === "border";
+          var pattern = patternAll.slice();
           if (pattern.length > 1) {
             pattern = pattern.filter(function (v) { return v !== "plain"; });
           }
@@ -1001,22 +1214,45 @@
             pattern = pattern.filter(function (v) { return v !== "striped" && v !== "plain"; });
           }
           var colorPart = "";
-          if (border) colorPart = b.color + " and " + b.color2 + " horizontal striped";
-          else if (b.color) colorPart = b.color;
-          else if (b.color2 && b.color2mode === "border") colorPart = b.color2;
-          var adjs = (colorPart ? [colorPart] : []).concat(b.material, pattern);
-          np = adjs.concat([garment]).join(" ");
-          if (b.color2 && b.color2mode === "toeheel") np += " with " + b.color2 + " toes and heels";
-          if (b.color2 && b.color2mode === "cuff") np += " with " + b.color2 + " cuffs";
+          if (border) {
+            colorPart = wrapWeight(color, wOf("color")) + " and " + wrapWeight(color2, wOf("color2"))
+              + " " + wrapWeight("horizontal striped", wOf("color2mode"));
+          } else if (color) colorPart = wrapWeight(color, wOf("color"));
+          else if (color2 && mode === "border") colorPart = wrapWeight(color2, wOf("color2"));
+          var adjs = [];
+          if (colorPart) adjs.push(colorPart);
+          if (material.length) adjs.push(wrapWeight(material.join(" "), wOf("material")));
+          if (pattern.length) adjs.push(wrapWeight(pattern.join(" "), wOf("pattern")));
+          np = adjs.concat([len ? wrapWeight(garment, wOf("len")) : garment]).join(" ");
+          if (color2 && mode === "toeheel") {
+            np += " with " + wrapWeight(color2, wOf("color2")) + " "
+              + wrapWeight("toes and heels", wOf("color2mode"));
+          }
+          if (color2 && mode === "cuff") {
+            np += " with " + wrapWeight(color2, wOf("color2")) + " "
+              + wrapWeight("cuffs", wOf("color2mode"));
+          }
         }
-        return { b: b, bare: bare, has: has, garment: garment, np: np };
+        return { b: b, bare: bare, has: has, garment: garment, np: np,
+          len: len, color: color, color2: color2, trim: trim, state: stateSel };
       }
 
       function sockTags(p) {
         var s = p.sock;
-        var entries = []; /* {t: 文字列, gen: 生成タグならtrue（強調の対象）} */
-        function gen(t) { if (t) entries.push({ t: t, gen: true }); }
-        function free(t) { var f = cleanFree(t); if (f) entries.push({ t: f, gen: false }); }
+        var entries = []; /* 最終的なタグ文字列（強調・強度適用済み） */
+        var emphOn = !!s.emphasis;
+        function emphWrap(t) {
+          if (!t || !emphOn || !s.emphasis) return t;
+          if (s.emphasis === "{") return "{" + t + "}";
+          if (s.emphasis === "{{") return "{{" + t + "}}";
+          return s.emphasis + "::" + t + "::";
+        }
+        function genInto(list, t) { if (t) list.push(emphWrap(t)); }
+        /* 部品の自由枠は、強度の対象が自由枠を含むときだけ包む */
+        function freeInto(list, container, field, secKey) {
+          var f = cleanFree(container[field]);
+          if (f) list.push(wrapWeight(f, freeWeight(container, secKey)));
+        }
 
         function stateTag(k, info, suffix) {
           var np = info.np;
@@ -1044,37 +1280,53 @@
           return "";
         }
 
-        /* 1組分: 本体タグ → 各部の自由入力 → 縁・飾り → 状態（自由入力はその部の後ろ） */
+        /* 1組分: 本体タグ → 各部の自由入力 → 縁・飾り → 状態 → 組の自由枠。
+           組全体の強度は、組のタグと組の自由枠に対象に応じてかける */
         function pushBuild(key, mainTag) {
           var b = s.builds[key];
           var info = sockBuildInfo(b);
           var suffix = key.indexOf("left") === 0 ? " on her left foot"
             : key.indexOf("right") === 0 ? " on her right foot" : "";
-          gen(mainTag);
-          free(b.lenFree); free(b.colorFree); free(b.color2Free);
-          if (b.color2) free(b.color2modeFree);
-          free(b.patternFree); free(b.materialFree);
+          var list = [];
+          genInto(list, mainTag);
+          freeInto(list, b, "lenFree", "len"); freeInto(list, b, "colorFree", "color");
+          freeInto(list, b, "color2Free", "color2");
+          if (info.color2) freeInto(list, b, "color2modeFree", "color2mode");
+          freeInto(list, b, "patternFree", "pattern"); freeInto(list, b, "materialFree", "material");
+          var trimList = [];
           if (!info.bare) {
-            b.trim.forEach(function (t) { gen(t + " on her " + info.np + suffix); });
+            info.trim.forEach(function (t) { genInto(trimList, t + " on her " + info.np + suffix); });
           }
-          free(b.trimFree);
-          b.state.forEach(function (k) { gen(stateTag(k, info, suffix)); });
-          free(b.stateFree);
+          var trimChunk = applyStrength(b, "trim", joinTags(trimList), cleanFree(b.trimFree));
+          if (trimChunk) list.push(trimChunk);
+          var stateList = [];
+          info.state.forEach(function (k) { genInto(stateList, stateTag(k, info, suffix)); });
+          var stateChunk = applyStrength(b, "state", joinTags(stateList), cleanFree(b.stateFree));
+          if (stateChunk) list.push(stateChunk);
+          var chunk = applyStrength(b, "whole", joinTags(list), cleanFree(b.free));
+          if (chunk) entries.push(chunk);
           return info;
+        }
+        function buildActive(key) {
+          return sockBuildInfo(s.builds[key]).has;
         }
 
         function baseMain(key, side) {
           var info = sockBuildInfo(s.builds[key]);
           if (!info.has) return "";
-          if (side) return info.bare ? side + " foot barefoot"
+          if (side) return info.bare
+            ? wrapWeight(side + " foot barefoot", sectionWeight(s.builds[key], "len"))
             : side + " foot wearing " + info.np;
-          return info.bare ? "barefoot, bare feet" : "wearing " + info.np;
+          return info.bare
+            ? wrapWeight("barefoot, bare feet", sectionWeight(s.builds[key], "len"))
+            : "wearing " + info.np;
         }
         function coverMain(coverKey, baseKey, side) {
           var cInfo = sockBuildInfo(s.builds[coverKey]);
           if (!cInfo.has) return "";
           var bInfo = sockBuildInfo(s.builds[baseKey]);
-          return cInfo.np + " worn over " + (bInfo.has ? bInfo.np : "her socks")
+          var under = bInfo.has ? bInfo.np : "her socks";
+          return cInfo.np + " worn over " + under
             + (side ? " on her " + side + " foot" : "");
         }
 
@@ -1082,117 +1334,113 @@
         if (!s.asym) {
           pushBuild("base", baseMain("base", ""));
           if (s.coverOn) {
-            var cInfo0 = pushBuild("cover", coverMain("cover", "base", ""));
-            if (cInfo0.has) { gen("layered socks"); anyCover = true; }
+            pushBuild("cover", coverMain("cover", "base", ""));
+            if (buildActive("cover")) { genInto(entries, "layered socks"); anyCover = true; }
           }
         } else {
-          var sideInfos = {};
           ["left", "right"].forEach(function (side) {
             var baseKey = side + "Base", coverKey = side + "Cover";
-            sideInfos[side] = pushBuild(baseKey, baseMain(baseKey, side));
+            pushBuild(baseKey, baseMain(baseKey, side));
             if (s.coverOn) {
-              var ci = pushBuild(coverKey, coverMain(coverKey, baseKey, side));
-              if (ci.has) anyCover = true;
+              pushBuild(coverKey, coverMain(coverKey, baseKey, side));
+              if (buildActive(coverKey)) anyCover = true;
             }
           });
-          if (anyCover) gen("layered socks");
-          if (sideInfos.left.has && sideInfos.right.has) {
-            if (!sideInfos.left.bare && !sideInfos.right.bare) gen("mismatched socks");
-            gen("asymmetrical legwear");
+          if (anyCover) genInto(entries, "layered socks");
+          if (buildActive("leftBase") && buildActive("rightBase")) {
+            var li = sockBuildInfo(s.builds.leftBase), ri = sockBuildInfo(s.builds.rightBase);
+            if (!li.bare && !ri.bare) genInto(entries, "mismatched socks");
+            genInto(entries, "asymmetrical legwear");
           }
         }
 
         /* 足裏・蒸気: 一番外側の靴下（カバコONならカバコ）の名前で書く */
         function outermost(baseKey, coverKey) {
-          if (s.coverOn) {
-            var ci = sockBuildInfo(s.builds[coverKey]);
-            if (ci.has) return ci;
-          }
-          return sockBuildInfo(s.builds[baseKey]);
+          if (s.coverOn && buildActive(coverKey)) return sockBuildInfo(s.builds[coverKey]);
+          if (buildActive(baseKey)) return sockBuildInfo(s.builds[baseKey]);
+          return { np: "socks", bare: false, has: false };
         }
-        function soleTagsFor(info, side) {
+        function soleTagsFor(list, info, side) {
           var np = info.np, bare = info.bare;
           var suffix = side ? " on her " + side + " foot" : "";
           s.sole.forEach(function (k) {
             if (k === "show") {
-              if (side) gen("showing the sole of her " + side + " foot in " + np);
-              else gen("showing the soles of her " + np);
+              if (side) genInto(list, "showing the sole of her " + side + " foot in " + np);
+              else genInto(list, "showing the soles of her " + np);
             } else if (k === "one") {
               if (s.sole.indexOf("show") >= 0) return; /* 両足裏見せと重なるので出さない */
-              if (side) { if (side === "left") gen("showing the sole of her left foot in " + np); }
-              else gen(bare ? "showing the sole of one bare foot"
+              if (side) { if (side === "left") genInto(list, "showing the sole of her left foot in " + np); }
+              else genInto(list, bare ? "showing the sole of one bare foot"
                 : "showing the sole of one foot in " + np);
             } else if (k === "closeup") {
-              if (side) gen("close-up of the sole of her " + side + " foot in " + np + ", foot focus");
-              else gen("close-up of the soles of her " + np + ", foot focus");
+              if (side) genInto(list, "close-up of the sole of her " + side + " foot in " + np + ", foot focus");
+              else genInto(list, "close-up of the soles of her " + np + ", foot focus");
             } else if (k === "press") {
-              if (side) gen("sole of her " + side + " foot in " + np + " pressed against the viewer");
-              else gen("soles of her " + np + " pressed against the viewer");
+              if (side) genInto(list, "sole of her " + side + " foot in " + np + " pressed against the viewer");
+              else genInto(list, "soles of her " + np + " pressed against the viewer");
             } else if (k === "toes") {
-              if (side) gen("showing the toes of her " + side + " foot in " + np);
-              else gen(bare ? "showing her toes" : "showing her toes in " + np);
+              if (side) genInto(list, "showing the toes of her " + side + " foot in " + np);
+              else genInto(list, bare ? "showing her toes" : "showing her toes in " + np);
             } else if (k === "heel") {
-              if (side) gen("showing the heel of her " + side + " foot in " + np);
-              else gen("showing the heels of her " + np);
+              if (side) genInto(list, "showing the heel of her " + side + " foot in " + np);
+              else genInto(list, "showing the heels of her " + np);
             } else if (k === "toeshape") {
-              if (!bare) gen("toe shape visible through her " + np + suffix);
+              if (!bare) genInto(list, "toe shape visible through her " + np + suffix);
             } else if (k === "wiggle") {
-              gen(bare ? "wiggling toes" + suffix
+              genInto(list, bare ? "wiggling toes" + suffix
                 : "wiggling toes inside her " + np + suffix);
             } else if (k === "smell") {
-              gen("strong smell from her " + np + suffix + ", smell lines");
+              genInto(list, "strong smell from her " + np + suffix + ", smell lines");
             }
           });
         }
-        function steamTagFor(info, side) {
+        function steamTagFor(list, info, side) {
           if (!s.steam) return;
           var suffix = side ? " on her " + side + " foot" : "";
           var head = s.steam === "faint" ? "faint steam rising from her "
             : s.steam === "thick" ? "thick steam rising from her "
             : s.steam === "dense" ? "dense clouds of steam rising from her "
             : "steam rising from her ";
-          gen(head + info.np + suffix);
+          genInto(list, head + info.np + suffix);
         }
+        var soleList = [], steamList = [];
         if (!s.asym) {
           var outer = outermost("base", "cover");
-          if (!outer.has) outer = { np: "socks", bare: false, has: false };
-          soleTagsFor(outer, "");
-          free(s.soleFree);
-          steamTagFor(outer, "");
-          free(s.steamFree);
+          soleTagsFor(soleList, outer, "");
+          steamTagFor(steamList, outer, "");
         } else {
           var leftOuter = outermost("leftBase", "leftCover");
           var rightOuter = outermost("rightBase", "rightCover");
           if (!leftOuter.has && !rightOuter.has) {
             var generic = { np: "socks", bare: false, has: false };
-            soleTagsFor(generic, "");
-            free(s.soleFree);
-            steamTagFor(generic, "");
-            free(s.steamFree);
+            soleTagsFor(soleList, generic, "");
+            steamTagFor(steamList, generic, "");
           } else {
-            if (leftOuter.has) soleTagsFor(leftOuter, "left");
-            if (rightOuter.has) soleTagsFor(rightOuter, "right");
-            free(s.soleFree);
-            if (leftOuter.has) steamTagFor(leftOuter, "left");
-            if (rightOuter.has) steamTagFor(rightOuter, "right");
-            free(s.steamFree);
+            if (leftOuter.has) soleTagsFor(soleList, leftOuter, "left");
+            if (rightOuter.has) soleTagsFor(soleList, rightOuter, "right");
+            if (leftOuter.has) steamTagFor(steamList, leftOuter, "left");
+            if (rightOuter.has) steamTagFor(steamList, rightOuter, "right");
           }
         }
+        var soleChunk = applyStrength(s, "sole", joinTags(soleList), cleanFree(s.soleFree));
+        if (soleChunk) entries.push(soleChunk);
+        var steamChunk = applyStrength(s, "steam", joinTags(steamList), cleanFree(s.steamFree));
+        if (steamChunk) entries.push(steamChunk);
 
+        var shoeList = [];
         if (s.shoe) {
-          gen(s.shoe === "no shoes" ? "no shoes"
-            : (s.shoeColor ? s.shoeColor + " " : "") + s.shoe);
+          genInto(shoeList, s.shoe === "no shoes" ? "no shoes"
+            : (s.shoeColor ? wrapWeight(s.shoeColor, sectionWeight(s, "shoeColor")) + " " : "") + s.shoe);
         }
-        free(s.shoeFree);
-        free(s.shoeColorFree);
-        free(s.emphasisFree);
+        var shoeChunk = applyStrength(s, "shoe", joinTags(shoeList), cleanFree(s.shoeFree));
+        if (shoeChunk) entries.push(shoeChunk);
+        /* 靴の色の自由枠は別枠で、対象が自由枠を含むときだけ包む */
+        var shoeColorFree = cleanFree(s.shoeColorFree);
+        if (shoeColorFree) entries.push(wrapWeight(shoeColorFree, freeWeight(s, "shoeColor")));
 
-        return entries.map(function (e) {
-          if (!e.gen || !s.emphasis) return e.t;
-          if (s.emphasis === "{") return "{" + e.t + "}";
-          if (s.emphasis === "{{") return "{{" + e.t + "}}";
-          return s.emphasis + "::" + e.t + "::";
-        });
+        /* 靴下の強調の強度は、靴下まわりのタグと強調の自由枠にかける */
+        var whole = applyStrength(s, "emphasis", joinTags(entries), cleanFree(s.emphasisFree));
+        return whole ? [whole] : [];
       }
 
       /* ---------- まとめ組み立て ---------- */
@@ -1204,14 +1452,18 @@
         if (boys) counts.push(boys + (boys > 1 ? "boys" : "boy"));
 
         var g = state.global;
-        var base = joinTags([
+        function globalChunk(field) {
+          var sel = Array.isArray(g[field]) ? g[field].join(", ") : g[field];
+          return applyStrength(g, field, sel, cleanFree(g[field + "Free"]));
+        }
+        /* 全体の自由枠の強度は、全体の選択肢（画質・人数・各括り）と自由枠にかける */
+        var baseSection = joinTags([
           g.quality ? "masterpiece, best quality, amazing quality" : "",
           counts.join(", "),
-          g.pose.join(", "), cleanFree(g.poseFree),
-          g.act.join(", "), cleanFree(g.actFree),
-          g.comp.join(", "), cleanFree(g.compFree),
-          g.bg, cleanFree(g.bgFree), g.time, cleanFree(g.timeFree), cleanFree(g.free)
+          globalChunk("pose"), globalChunk("act"), globalChunk("comp"),
+          globalChunk("bg"), globalChunk("time")
         ]);
+        var base = applyStrength(g, "free", baseSection, cleanFree(g.free));
 
         var chars = state.people.map(function (p) {
           var nameTitle = "";
@@ -1219,17 +1471,25 @@
           if (name && title) nameTitle = name + " (" + title + ")";
           else nameTitle = name || title;
 
-          var parts = [p.gender === "f" ? "girl" : "boy", nameTitle,
-            p.outfit, cleanFree(p.outfitFree), p.expr.join(", "), cleanFree(p.exprFree)];
+          var selectable = [
+            applyStrength(p, "outfit", p.outfit, cleanFree(p.outfitFree)),
+            applyStrength(p, "expr", p.expr.join(", "), cleanFree(p.exprFree))
+          ];
           if (p.gender === "f") {
-            parts.push(sockTags(p).join(", "));
-            parts.push(cleanFree(p.sock.free));
+            selectable.push(applyStrength(p.sock, "whole",
+              sockTags(p).join(", "), cleanFree(p.sock.free)));
           } else {
-            parts.push(joinTags([p.male.body, p.male.erect, p.male.size, p.male.state]));
-            parts.push(cleanFree(p.male.free));
+            var m = p.male;
+            selectable.push(applyStrength(m, "whole", joinTags([
+              applyStrength(m, "body", m.body, cleanFree(m.bodyFree)),
+              applyStrength(m, "erect", m.erect, cleanFree(m.erectFree)),
+              applyStrength(m, "size", m.size, cleanFree(m.sizeFree)),
+              applyStrength(m, "state", m.state, cleanFree(m.stateFree))
+            ]), cleanFree(m.free)));
           }
-          parts.push(cleanFree(p.free));
-          return joinTags(parts);
+          /* 人物の自由枠の強度は、人物の選択肢と自由枠にかける（名前・作品名は対象外） */
+          return joinTags([p.gender === "f" ? "girl" : "boy", nameTitle,
+            applyStrength(p, "free", joinTags(selectable), cleanFree(p.free))]);
         });
 
         return { base: base, chars: chars,
@@ -1237,16 +1497,18 @@
       }
 
       function buildNeg() {
-        return joinTags([NEG_PRESETS[state.negPreset][1], cleanFree(state.negFree)]);
+        return applyStrength(state, "neg",
+          NEG_PRESETS[state.negPreset][1], cleanFree(state.negFree));
       }
       function buildCharNeg(p) {
-        return joinTags([CHAR_NEG_PRESETS[p.negPreset][1], cleanFree(p.negFree)]);
+        return applyStrength(p, "neg",
+          CHAR_NEG_PRESETS[p.negPreset][1], cleanFree(p.negFree));
       }
       function charNegSummary(p) {
         var parts = [];
         if (p.negPreset) parts.push(CHAR_NEG_PRESETS[p.negPreset][0]);
-        if (cleanFree(p.negFree)) parts.push(cleanFree(p.negFree));
-        return parts.length ? parts.join("・") : "指定なし";
+        if (freeSummary(p, "negFree")) parts.push(freeSummary(p, "negFree"));
+        return (parts.length ? parts.join("・") : "指定なし") + strNote(p, "neg", "ネガティブのみ");
       }
 
       /* ---------- 日本語訳（辞書によるタグ単位の翻訳） ---------- */
@@ -1509,6 +1771,14 @@
 
       function translateCore(s) {
         if (/[ぁ-んァ-ヶ一-龠]/.test(s)) return s; /* 日本語の自由入力はそのまま */
+        /* 文の途中にある強調（靴下の部品の強さなど）は外して訳し、強さを添える */
+        if (s.indexOf("::") >= 0 || s.indexOf("{") >= 0) {
+          var notes = [], mm, re = /(\d+(?:\.\d+)?)::/g;
+          while ((mm = re.exec(s))) notes.push("（強さ" + Number(mm[1]).toFixed(2) + "）");
+          var stripped = s.replace(/\d+(?:\.\d+)?::/g, "").replace(/::/g, "")
+            .replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+          return translateCore(stripped) + notes.join("");
+        }
         if (TAG_JP[s]) return TAG_JP[s];
         var m = s.match(/^(\d+)(girls?|boys?)$/);
         if (m) return (m[2].indexOf("girl") === 0 ? "女の子" : "男") + m[1] + "人";
@@ -1521,27 +1791,67 @@
         return translateSentence(s) || s; /* 辞書に無い英語はそのまま */
       }
 
+      /* 先頭の強調が全体を包んでいるか（入れ子の強調にも対応） */
+      function outerWrap(s) {
+        var m, i, depth;
+        if ((m = s.match(/^(\d+(?:\.\d+)?)::/)) && s.slice(-2) === "::") {
+          depth = 0;
+          for (i = 0; i < s.length; i++) {
+            var open = s.slice(i).match(/^\d+(?:\.\d+)?::/);
+            if (open) { depth++; i += open[0].length - 1; continue; }
+            if (s.substr(i, 2) === "::") {
+              depth--;
+              if (depth === 0 && i !== s.length - 2) return null;
+              i++;
+            }
+          }
+          if (depth === 0) return { kind: "weight", w: Number(m[1]),
+            inner: s.slice(m[0].length, -2).trim() };
+          return null;
+        }
+        if (s.charAt(0) === "{" && s.charAt(s.length - 1) === "}") {
+          depth = 0;
+          for (i = 0; i < s.length; i++) {
+            if (s[i] === "{") depth++;
+            else if (s[i] === "}") {
+              depth--;
+              if (depth === 0 && i !== s.length - 1) return null;
+            }
+          }
+          if (depth === 0) {
+            var inner = s.slice(1, -1).trim();
+            var dbl = inner.charAt(0) === "{" && inner.charAt(inner.length - 1) === "}"
+              && outerWrap(inner);
+            return { kind: "brace", strong: !!dbl,
+              inner: dbl ? inner.slice(1, -1).trim() : inner };
+          }
+        }
+        return null;
+      }
       function translateChunk(raw) {
-        var s = raw.trim(), note = "", m;
-        if ((m = s.match(/^\{\{([\s\S]*)\}\}$/))) { s = m[1]; note = "（強く強調）"; }
-        else if ((m = s.match(/^\{([\s\S]*)\}$/))) { s = m[1]; note = "（強調）"; }
-        else if ((m = s.match(/^(\d+(?:\.\d+)?)::([\s\S]*)::$/))) {
-          note = "（" + m[1] + "倍強調）"; s = m[2];
+        var s = raw.trim(), prefix = "", note = "", wrap;
+        /* 強度が重なった入れ子は、外側から順に全部出す */
+        while ((wrap = outerWrap(s))) {
+          if (wrap.kind === "weight") prefix += "（強さ" + wrap.w.toFixed(2) + "）";
+          else note += wrap.strong ? "（強く強調）" : "（強調）";
+          s = wrap.inner;
         }
         /* 強調の中にカンマ入りの文が入っている場合は中身を分けて訳す */
         var body = s.indexOf(",") >= 0 ? translatePrompt(s) : translateCore(s.trim());
-        return body + note;
+        return prefix + body + note;
       }
 
       /* カンマで分ける。ただし強調 { } と 数値:: :: の中のカンマでは分けない */
       function splitTags(text) {
-        var parts = [], depth = 0, emph = false, start = 0;
+        var parts = [], depth = 0, emphDepth = 0, start = 0;
         for (var i = 0; i < text.length; i++) {
-          if (text.substr(i, 2) === "::") { emph = !emph; i++; continue; }
+          var open = text.slice(i).match(/^\d+(?:\.\d+)?::/);
+          if (open) { emphDepth++; i += open[0].length - 1; continue; }
+          if (text.substr(i, 2) === "::") { emphDepth = Math.max(0, emphDepth - 1); i++; continue; }
           var ch = text[i];
           if (ch === "{") depth++;
           else if (ch === "}") depth = Math.max(0, depth - 1);
-          else if (ch === "," && depth === 0 && !emph) {
+          else if (ch === "," && depth === 0 && emphDepth === 0) {
             parts.push(text.slice(start, i)); start = i + 1;
           }
         }
@@ -1576,83 +1886,111 @@
         trim: SOCK_TRIM, state: SOCK_STATE, sole: SOCK_SOLE, steam: SOCK_STEAM,
         shoe: SHOE, shoeColor: SHOE_COLOR, emphasis: SOCK_EMPH };
       var SOCK_MULTI_FIELDS = { pattern: 1, material: 1, trim: 1, state: 1, sole: 1 };
+      var SOCK_TITLES = { len: "丈", color: "色", color2: "2色目", color2mode: "2色目の使い方",
+        pattern: "柄", material: "質感・素材", trim: "縁・飾り", state: "状態",
+        sole: "足裏・見せ方", steam: "蒸気の強さ", shoe: "靴", shoeColor: "靴の色",
+        emphasis: "靴下の強調" };
+      var BUILD_TITLES = { base: "ベース靴下", cover: "カバコ", leftBase: "左足のベース靴下",
+        rightBase: "右足のベース靴下", leftCover: "左足のカバコ", rightCover: "右足のカバコ" };
       var MALE_OPTS = { body: MALE_BODY, erect: MALE_ERECT, size: MALE_SIZE, state: MALE_STATE };
+      var MALE_TITLES = { body: "体型", erect: "勃起の段階", size: "サイズ", state: "服装の状態" };
 
-      function buildSummary(b) {
+      function buildSummary(b, wholeLabel) {
         var parts = [];
-        function pushFree(v) { if (cleanFree(v)) parts.push(cleanFree(v)); }
+        function pushFree(field) { var v = freeSummary(b, field); if (v) parts.push(v); }
         var bare = b.len === "barefoot";
         if (b.len) parts.push(labelOf(SOCK_LEN, b.len));
-        pushFree(b.lenFree);
+        pushFree("lenFree");
         if (!bare) {
           if (b.color) parts.push(labelOf(SOCK_COLOR, b.color));
-          pushFree(b.colorFree);
+          pushFree("colorFree");
           if (b.color2) parts.push("2色目" + labelOf(SOCK_COLOR, b.color2)
             + "（" + labelOf(COLOR2MODE, b.color2mode) + "）");
-          pushFree(b.color2Free);
-          if (b.color2) pushFree(b.color2modeFree);
+          pushFree("color2Free");
+          if (b.color2) pushFree("color2modeFree");
           b.pattern.forEach(function (v) { parts.push(labelOf(SOCK_PATTERN, v)); });
-          pushFree(b.patternFree);
+          pushFree("patternFree");
           b.material.forEach(function (v) { parts.push(labelOf(SOCK_MATERIAL, v)); });
-          pushFree(b.materialFree);
+          pushFree("materialFree");
           b.trim.forEach(function (v) { parts.push(labelOf(SOCK_TRIM, v)); });
-          pushFree(b.trimFree);
+          pushFree("trimFree");
         } else {
-          pushFree(b.colorFree); pushFree(b.color2Free);
-          pushFree(b.patternFree); pushFree(b.materialFree); pushFree(b.trimFree);
+          pushFree("colorFree"); pushFree("color2Free");
+          pushFree("patternFree"); pushFree("materialFree"); pushFree("trimFree");
         }
         b.state.forEach(function (v) { parts.push(labelOf(SOCK_STATE, v)); });
-        pushFree(b.stateFree);
-        return parts.length ? parts.join("・") : "未選択";
+        pushFree("stateFree");
+        pushFree("free");
+        SOCK_PART_FIELDS.forEach(function (f) {
+          var note = strNote(b, f, SOCK_TITLES[f] + "のみ");
+          if (note) parts.push(note);
+        });
+        return (parts.length ? parts.join("・") : "未選択")
+          + strNote(b, "whole", wholeLabel || "靴下のみ");
       }
       function sockSummary(p) {
         var sk = p.sock, parts = [];
-        function pushFree(v) { if (cleanFree(v)) parts.push(cleanFree(v)); }
+        function pushFree(field) { var v = freeSummary(sk, field); if (v) parts.push(v); }
         if (sk.asym) {
           parts.push("左右違い");
-          parts.push("左：" + buildSummary(sk.builds.leftBase)
-            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.leftCover) : ""));
-          parts.push("右：" + buildSummary(sk.builds.rightBase)
-            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.rightCover) : ""));
+          parts.push("左：" + buildSummary(sk.builds.leftBase, "左足のベース靴下のみ")
+            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.leftCover, "左足のカバコのみ") : ""));
+          parts.push("右：" + buildSummary(sk.builds.rightBase, "右足のベース靴下のみ")
+            + (sk.coverOn ? "／カバコ：" + buildSummary(sk.builds.rightCover, "右足のカバコのみ") : ""));
         } else if (sk.coverOn) {
-          parts.push("ベース：" + buildSummary(sk.builds.base));
-          parts.push("カバコ：" + buildSummary(sk.builds.cover));
-        } else if (buildSummary(sk.builds.base) !== "未選択") {
-          parts.push(buildSummary(sk.builds.base));
+          parts.push("ベース：" + buildSummary(sk.builds.base, "ベース靴下のみ"));
+          parts.push("カバコ：" + buildSummary(sk.builds.cover, "カバコのみ"));
+        } else if (buildSummary(sk.builds.base, "ベース靴下のみ") !== "未選択") {
+          parts.push(buildSummary(sk.builds.base, "ベース靴下のみ"));
         }
         sk.sole.forEach(function (v) { parts.push(labelOf(SOCK_SOLE, v)); });
-        pushFree(sk.soleFree);
+        pushFree("soleFree");
         if (sk.steam) parts.push("蒸気" + labelOf(SOCK_STEAM, sk.steam));
-        pushFree(sk.steamFree);
+        pushFree("steamFree");
         if (sk.shoe) parts.push((sk.shoeColor ? labelOf(SHOE_COLOR, sk.shoeColor) : "")
           + labelOf(SHOE, sk.shoe));
-        pushFree(sk.shoeFree);
-        pushFree(sk.shoeColorFree);
+        pushFree("shoeFree");
+        pushFree("shoeColorFree");
         if (sk.emphasis) parts.push("強調" + labelOf(SOCK_EMPH, sk.emphasis));
-        pushFree(sk.emphasisFree);
-        pushFree(sk.free);
-        return parts.length ? parts.join("・") : "未選択";
+        pushFree("emphasisFree");
+        pushFree("free");
+        ["sole", "steam", "shoe", "shoeColor", "emphasis"].forEach(function (f) {
+          var note = strNote(sk, f, SOCK_TITLES[f] + "のみ");
+          if (note) parts.push(note);
+        });
+        return (parts.length ? parts.join("・") : "未選択") + strNote(sk, "whole", "靴下のみ");
       }
       function maleSummary(p) {
         var m = p.male, parts = [];
-        if (m.body) parts.push(labelOf(MALE_BODY, m.body));
-        if (m.erect) parts.push(labelOf(MALE_ERECT, m.erect));
-        if (m.size) parts.push(labelOf(MALE_SIZE, m.size));
-        if (m.state) parts.push(labelOf(MALE_STATE, m.state));
-        if (cleanFree(m.free)) parts.push(cleanFree(m.free));
-        return parts.length ? parts.join("・") : "未選択";
+        [["body", MALE_BODY], ["erect", MALE_ERECT], ["size", MALE_SIZE], ["state", MALE_STATE]]
+          .forEach(function (pair) {
+            if (m[pair[0]]) parts.push(labelOf(pair[1], m[pair[0]]));
+            if (freeSummary(m, pair[0] + "Free")) parts.push(freeSummary(m, pair[0] + "Free"));
+            var note = strNote(m, pair[0], MALE_TITLES[pair[0]] + "のみ");
+            if (note) parts.push(note);
+          });
+        if (freeSummary(m, "free")) parts.push(freeSummary(m, "free"));
+        return (parts.length ? parts.join("・") : "未選択") + strNote(m, "whole", "男の情報のみ");
       }
       function personSummary(p) {
         var parts = [p.gender === "f" ? "女" : "男"];
         var name = cleanFree(p.name), title = cleanFree(p.title);
         if (name || title) parts.push(name && title ? name + "（" + title + "）" : name || title);
-        if (p.outfit) parts.push(labelOf(p.gender === "f" ? OUTFIT_F : OUTFIT_M, p.outfit));
-        if (cleanFree(p.outfitFree)) parts.push(cleanFree(p.outfitFree));
-        p.expr.forEach(function (v) { parts.push(labelOf(EXPR, v)); });
-        if (cleanFree(p.exprFree)) parts.push(cleanFree(p.exprFree));
+        var outfitParts = [];
+        if (p.outfit) outfitParts.push(labelOf(p.gender === "f" ? OUTFIT_F : OUTFIT_M, p.outfit));
+        if (freeSummary(p, "outfitFree")) outfitParts.push(freeSummary(p, "outfitFree"));
+        if (outfitParts.length) parts.push(outfitParts.join("・") + strNote(p, "outfit", "服装のみ"));
+        else if (strNote(p, "outfit", "服装のみ")) parts.push("服装" + strNote(p, "outfit", "服装のみ"));
+        var exprParts = p.expr.map(function (v) { return labelOf(EXPR, v); });
+        if (freeSummary(p, "exprFree")) exprParts.push(freeSummary(p, "exprFree"));
+        if (exprParts.length) parts.push(exprParts.join("・") + strNote(p, "expr", "表情・状態のみ"));
+        else if (strNote(p, "expr", "表情・状態のみ")) parts.push("表情・状態" + strNote(p, "expr", "表情・状態のみ"));
         var sub = p.gender === "f" ? sockSummary(p) : maleSummary(p);
         if (sub !== "未選択") parts.push(sub);
-        if (cleanFree(p.free)) parts.push(cleanFree(p.free));
+        if (freeSummary(p, "free"))
+          parts.push(freeSummary(p, "free") + strNote(p, "free", "人物の選択肢のみ"));
+        else if (strNote(p, "free", "人物の選択肢のみ"))
+          parts.push("人物" + strNote(p, "free", "人物の選択肢のみ"));
         if (charNegSummary(p) !== "指定なし") parts.push("除外：" + charNegSummary(p));
         return parts.length > 1 ? parts.join("・") : parts[0] + "・未選択";
       }
@@ -1660,10 +1998,15 @@
         var parts = [];
         GLOBAL_GROUPS.forEach(function (g) {
           var v = state.global[g.field];
-          var txt = withFree(selSummary(g.options, v, g.multi), state.global[g.field + "Free"]);
-          if (txt !== "未選択") parts.push(txt);
+          var txt = withFree(selSummary(g.options, v, g.multi), state.global, g.field + "Free");
+          if (txt !== "未選択") parts.push(txt + strNote(state.global, g.field, g.title + "のみ"));
+          else if (strNote(state.global, g.field, g.title + "のみ"))
+            parts.push(g.title + strNote(state.global, g.field, g.title + "のみ"));
         });
-        if (cleanFree(state.global.free)) parts.push(cleanFree(state.global.free));
+        if (freeSummary(state.global, "free"))
+          parts.push(freeSummary(state.global, "free") + strNote(state.global, "free", "全体の選択肢のみ"));
+        else if (strNote(state.global, "free", "全体の選択肢のみ"))
+          parts.push("全体" + strNote(state.global, "free", "全体の選択肢のみ"));
         if (state.global.quality) parts.push("画質タグON");
         return parts.length ? parts.join("・") : "未選択";
       }
@@ -1673,17 +2016,19 @@
           if (key === "global") text = globalSummary();
           else if (key === "global-free") {
             var parts = [];
-            if (cleanFree(state.global.free)) parts.push(cleanFree(state.global.free));
+            if (freeSummary(state.global, "free")) parts.push(freeSummary(state.global, "free"));
             if (state.global.quality) parts.push("画質タグON");
-            text = parts.length ? parts.join("・") : "未入力";
+            text = (parts.length ? parts.join("・") : "未入力")
+              + strNote(state.global, "free", "全体の選択肢のみ");
           } else if (key === "neg") {
             text = NEG_PRESETS[state.negPreset][0]
-              + (cleanFree(state.negFree) ? "・" + cleanFree(state.negFree) : "");
+              + (freeSummary(state, "negFree") ? "・" + freeSummary(state, "negFree") : "")
+              + strNote(state, "neg", "ネガティブのみ");
           } else if (seg[0] === "global-group") {
             GLOBAL_GROUPS.forEach(function (g) {
               if (g.field === seg[1]) {
-                text = withFree(selSummary(g.options, state.global[g.field], g.multi),
-                  state.global[g.field + "Free"]);
+                text = withStrNote(withFree(selSummary(g.options, state.global[g.field], g.multi),
+                  state.global, g.field + "Free"), state.global, g.field, g.title + "のみ");
               }
             });
           } else if (seg[0] === "person-neg") {
@@ -1692,26 +2037,32 @@
             if (state.people[+seg[1]]) text = personSummary(state.people[+seg[1]]);
           } else if (seg[0] === "person-group") {
             var pp = state.people[+seg[1]];
-            if (pp) text = seg[2] === "outfit"
-              ? withFree(selSummary(pp.gender === "f" ? OUTFIT_F : OUTFIT_M, pp.outfit, false), pp.outfitFree)
-              : withFree(selSummary(EXPR, pp.expr, true), pp.exprFree);
+            if (pp) text = withStrNote(seg[2] === "outfit"
+              ? withFree(selSummary(pp.gender === "f" ? OUTFIT_F : OUTFIT_M, pp.outfit, false), pp, "outfitFree")
+              : withFree(selSummary(EXPR, pp.expr, true), pp, "exprFree"), pp, seg[2],
+              (seg[2] === "outfit" ? "服装" : "表情・状態") + "のみ");
           } else if (seg[0] === "sock") {
             if (state.people[+seg[1]]) text = sockSummary(state.people[+seg[1]]);
           } else if (seg[0] === "sockbuild-head") {
-            if (state.people[+seg[1]]) text = buildSummary(state.people[+seg[1]].sock.builds[seg[2]]);
+            if (state.people[+seg[1]])
+              text = buildSummary(state.people[+seg[1]].sock.builds[seg[2]],
+                BUILD_TITLES[seg[2]] + "のみ");
           } else if (seg[0] === "sockbuild") {
             var bp = state.people[+seg[1]];
-            if (bp) text = withFree(selSummary(SOCK_OPTS[seg[3]], bp.sock.builds[seg[2]][seg[3]],
-              !!SOCK_MULTI_FIELDS[seg[3]]), bp.sock.builds[seg[2]][seg[3] + "Free"]);
+            if (bp) text = withStrNote(withFree(selSummary(SOCK_OPTS[seg[3]], bp.sock.builds[seg[2]][seg[3]],
+              !!SOCK_MULTI_FIELDS[seg[3]]), bp.sock.builds[seg[2]], seg[3] + "Free"),
+              bp.sock.builds[seg[2]], seg[3], SOCK_TITLES[seg[3]] + "のみ");
           } else if (seg[0] === "sockcommon") {
             var sp = state.people[+seg[1]];
-            if (sp) text = withFree(selSummary(SOCK_OPTS[seg[2]], sp.sock[seg[2]],
-              !!SOCK_MULTI_FIELDS[seg[2]]), sp.sock[seg[2] + "Free"]);
+            if (sp) text = withStrNote(withFree(selSummary(SOCK_OPTS[seg[2]], sp.sock[seg[2]],
+              !!SOCK_MULTI_FIELDS[seg[2]]), sp.sock, seg[2] + "Free"), sp.sock, seg[2],
+              SOCK_TITLES[seg[2]] + "のみ");
           } else if (seg[0] === "male") {
             if (state.people[+seg[1]]) text = maleSummary(state.people[+seg[1]]);
           } else if (seg[0] === "male-group") {
             var mp = state.people[+seg[1]];
-            if (mp) text = selSummary(MALE_OPTS[seg[2]], mp.male[seg[2]], false);
+            if (mp) text = withStrNote(withFree(selSummary(MALE_OPTS[seg[2]], mp.male[seg[2]], false),
+              mp.male, seg[2] + "Free"), mp.male, seg[2], MALE_TITLES[seg[2]] + "のみ");
           }
           el.textContent = text;
         });
@@ -1812,7 +2163,66 @@
       }
 
       /* ---------- イベント ---------- */
+      /* 強度折りたたみの表示を状態に合わせる */
+      function refreshStrengthFold(el, m) {
+        var fold = el.closest(".strength-fold");
+        if (!fold) return;
+        fold.classList.toggle("is-on", m.on);
+        fold.classList.toggle("is-off", !m.on);
+        var sum = fold.querySelector("[data-str-summary]");
+        if (sum) sum.textContent = strSummary(m, fold.dataset.strLabel);
+        var toggle = fold.querySelector("[data-str-toggle]");
+        if (toggle) {
+          toggle.setAttribute("aria-pressed", m.on);
+          toggle.textContent = m.on ? "強度 ON" : "強度 OFF";
+        }
+      }
       document.addEventListener("click", function (e) {
+        var sf = e.target.closest("[data-str-fold]");
+        if (sf) {
+          var fm2 = strMetaOf(resolveFreeContainer(sf.dataset.strScope, +sf.dataset.idx),
+            sf.dataset.strKey);
+          fm2.open = !fm2.open;
+          var foldEl2 = sf.closest(".strength-fold");
+          foldEl2.classList.toggle("open", fm2.open);
+          sf.setAttribute("aria-expanded", fm2.open);
+          foldEl2.querySelector(":scope > .fold-body").hidden = !fm2.open;
+          return;
+        }
+        var st = e.target.closest("[data-str-toggle]");
+        if (st) {
+          var sm = strMetaOf(resolveFreeContainer(st.dataset.strScope, +st.dataset.idx),
+            st.dataset.strKey);
+          sm.on = !sm.on;
+          refreshStrengthFold(st, sm);
+          updateOutput();
+          return;
+        }
+        var tg = e.target.closest("[data-str-target]");
+        if (tg) {
+          var tm = strMetaOf(resolveFreeContainer(tg.dataset.strScope, +tg.dataset.idx),
+            tg.dataset.strKey);
+          tm.target = tg.dataset.strTarget;
+          tg.parentElement.querySelectorAll("[data-str-target]").forEach(function (c) {
+            c.setAttribute("aria-pressed", c.dataset.strTarget === tm.target);
+          });
+          refreshStrengthFold(tg, tm);
+          updateOutput();
+          return;
+        }
+        var sr = e.target.closest("[data-str-reset]");
+        if (sr) {
+          var rm2 = strMetaOf(resolveFreeContainer(sr.dataset.strScope, +sr.dataset.idx),
+            sr.dataset.strKey);
+          rm2.w = 1;
+          sr.textContent = "1.00";
+          sr.setAttribute("aria-label", "強度1.00、タップで標準の1.00に戻す");
+          var srow = sr.closest(".strength-slider-row");
+          if (srow) srow.querySelector("[data-str-weight]").value = "1";
+          refreshStrengthFold(sr, rm2);
+          updateOutput();
+          return;
+        }
         var fh = e.target.closest("[data-fold-toggle]");
         if (fh) {
           var fScope = fh.dataset.foldScope, fKey = fh.dataset.foldKey, fIdx = +fh.dataset.idx, open;
@@ -1928,14 +2338,23 @@
 
       document.addEventListener("input", function (e) {
         var t = e.target;
-        if (t.dataset && t.dataset.freeField) {
-          if (t.dataset.freeScope === "global") state.global[t.dataset.freeField] = t.value;
-          else if (t.dataset.freeScope.indexOf("sockbuild:") === 0) {
-            state.people[+t.dataset.idx].sock.builds[t.dataset.freeScope.slice(10)][t.dataset.freeField] = t.value;
+        if (t.dataset && t.dataset.strKey && t.hasAttribute("data-str-weight")) {
+          var wm = strMetaOf(resolveFreeContainer(t.dataset.strScope, +t.dataset.idx),
+            t.dataset.strKey);
+          wm.w = parseFloat(t.value);
+          var wrow = t.closest(".strength-slider-row");
+          if (wrow) {
+            var val = wrow.querySelector("[data-str-reset]");
+            val.textContent = wm.w.toFixed(2);
+            val.setAttribute("aria-label",
+              "強度" + wm.w.toFixed(2) + "、タップで標準の1.00に戻す");
           }
-          else if (t.dataset.freeScope === "sock") state.people[+t.dataset.idx].sock[t.dataset.freeField] = t.value;
-          else if (t.dataset.freeScope === "male") state.people[+t.dataset.idx].male[t.dataset.freeField] = t.value;
-          else state.people[+t.dataset.idx][t.dataset.freeField] = t.value;
+          refreshStrengthFold(t, wm);
+          updateOutput();
+          return;
+        }
+        if (t.dataset && t.dataset.freeField) {
+          resolveFreeContainer(t.dataset.freeScope, +t.dataset.idx)[t.dataset.freeField] = t.value;
           updateOutput();
           return;
         }
@@ -1956,10 +2375,16 @@
       function setAllFolds(open) {
         ui.global = open; ui.globalFree = open; ui.neg = open; ui.combined = open;
         Object.keys(ui.globalGroups).forEach(function (k) { ui.globalGroups[k] = open; });
+        var containers = [state, state.global];
         state.people.forEach(function (pp) {
           Object.keys(pp.fold).forEach(function (k) { pp.fold[k] = open; });
+          containers.push(pp, pp.sock, pp.male);
+          SOCK_BUILD_KEYS.forEach(function (k) { containers.push(pp.sock.builds[k]); });
         });
-        renderGlobal(); renderPeople(); applyStaticFolds(); updateOutput();
+        containers.forEach(function (c) {
+          if (c.strMeta) Object.keys(c.strMeta).forEach(function (k) { c.strMeta[k].open = open; });
+        });
+        renderGlobal(); renderPeople(); renderStaticStrength(); applyStaticFolds(); updateOutput();
       }
       document.getElementById("open-all").addEventListener("click", function () { setAllFolds(true); });
       document.getElementById("close-all").addEventListener("click", function () { setAllFolds(false); });
@@ -1987,7 +2412,8 @@
         document.getElementById("global-free").value = "";
         document.getElementById("neg-free").value = "";
         document.getElementById("quality-toggle").setAttribute("aria-pressed", "false");
-        renderGlobal(); renderPeople(); renderNegPresets(); applyStaticFolds(); updateOutput();
+        renderGlobal(); renderPeople(); renderNegPresets(); renderStaticStrength();
+        applyStaticFolds(); updateOutput();
         window.scrollTo({ top: 0, behavior: "smooth" });
         toast("クリアしました");
       });
@@ -1996,6 +2422,7 @@
       renderGlobal();
       renderPeople();
       renderNegPresets();
+      renderStaticStrength();
       applyStaticFolds();
       updateOutput();
     </script>
