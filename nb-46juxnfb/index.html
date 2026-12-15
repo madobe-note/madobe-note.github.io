@@ -123,10 +123,6 @@
       .grp-fold > .fold-head .fold-title { font-size: .92rem; }
       .grp-fold > .fold-head .multi { font-weight: 500; font-size: .74rem; color: var(--sub); }
       .grp-fold > .fold-body { padding: 2px 0 14px; }
-      .neg-fold { border-top: 1px solid var(--line); margin-top: 20px; }
-      .neg-fold > .fold-head .fold-title { font-size: .95rem; }
-      .neg-fold > .fold-body { padding-bottom: 4px; }
-
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip {
         appearance: none; border: 1.5px solid var(--line); background: var(--card2);
@@ -249,6 +245,46 @@
       }
       .copy-btn:active { transform: scale(.99); }
       .copy-btn.sub-btn { background: var(--card2); color: var(--accent); border: 1.5px solid var(--accent); }
+      .copy-btn:disabled { opacity: .45; cursor: default; }
+
+      /* 箱ごとの出力 */
+      .out-item { margin-top: 20px; }
+      .out-item:first-of-type { margin-top: 8px; }
+      .out-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .out-title-wrap { flex: 1; min-width: 0; }
+      .out-title { font-weight: 900; font-size: .98rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .out-sub { font-size: .76rem; color: var(--sub); margin-top: 1px; }
+      .out-step {
+        width: 26px; height: 26px; border-radius: 50%; flex: none;
+        display: grid; place-items: center; font-weight: 900; font-size: .82rem;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .box-copy-btn {
+        flex: none; appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: .92rem;
+        background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
+        padding: 10px 20px; min-height: 46px; min-width: 108px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .box-copy-btn:active { transform: scale(.97); }
+      .box-copy-btn.sub-btn { background: var(--card2); color: var(--accent); border: 1.5px solid var(--accent); }
+      .box-copy-btn:disabled { opacity: .45; cursor: default; }
+      .box-copy-btn.copied { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .box-copy-btn.copied { color: #0b2b2a; }
+      }
+      .out-item .out-box { min-height: 56px; user-select: text; -webkit-user-select: text; }
+      /* 日本語訳の折りたたみ */
+      .trans-fold { margin-top: 4px; }
+      .trans-fold > .fold-head { min-height: 44px; padding: 4px 2px; }
+      .trans-fold > .fold-head .fold-title { font-size: .88rem; color: var(--accent); }
+      .trans-body {
+        background: var(--card2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 10px 12px; font-size: .9rem; line-height: 1.7; word-break: break-word;
+        user-select: text; -webkit-user-select: text;
+      }
+      .combined-fold { border-top: 1px solid var(--line); margin-top: 22px; }
+      .combined-fold > .fold-head .fold-title { font-size: .95rem; }
+      .combined-note { font-size: .8rem; color: var(--sub); margin: 2px 2px 10px; }
       .clear-row { text-align: center; margin-top: 18px; }
       .clear-btn {
         appearance: none; background: transparent; border: 0; color: var(--danger);
@@ -306,7 +342,7 @@
   <body>
     <main>
       <p class="lead">
-        選んでいくと一番下に<strong>まとめ</strong>が出ます。コピーしてNovelAIに貼るだけです。
+        選んでいくと一番下に、NovelAIの箱ごとの<strong>まとめ</strong>が出ます。箱ごとにコピーして、それぞれの箱に貼るだけです。
         自由入力は<strong>日本語のままでOK</strong>（NovelAI側で変換されます）。選択肢の分は英語タグで入ります。
         各項目は見出しをタップすると開閉できます。閉じていても、選んだ内容は見出しの横に出ます。
       </p>
@@ -340,6 +376,18 @@
               <textarea id="global-free" rows="2" placeholder="自由入力（日本語OK）例：夕日の差し込む部屋、映画みたいな光"></textarea>
             </div>
           </div>
+          <div class="fold grp-fold" id="neg-fold">
+            <button type="button" class="fold-head" aria-expanded="false" data-fold-toggle data-fold-scope="section" data-fold-key="neg">
+              <span class="fold-title">ベース ネガティブ（除外したい要素）</span>
+              <span class="fold-summary" data-sum="neg"></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+            <div class="fold-body" hidden>
+              <div class="chips" id="neg-presets"></div>
+              <label class="fld free-in" for="neg-free">ネガティブの自由入力（日本語OK）</label>
+              <input type="text" id="neg-free" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -349,24 +397,42 @@
 
       <!-- 出力 -->
       <section class="card" id="output-card">
-        <h2 class="sec">まとめ <span class="badge">コピペ用</span></h2>
-        <p class="sec-note">NovelAIのキャラ別プロンプト形式です。<strong>|</strong> の前が全体、後ろが人物ごとの指定になります。そのまま貼ってください。</p>
-        <div class="out-box" id="out-main" aria-label="プロンプトまとめ"></div>
-        <div class="out-meta"><span id="out-counts"></span><span id="out-chars"></span></div>
-        <button type="button" class="copy-btn" id="copy-main">まとめをコピー</button>
+        <h2 class="sec">まとめ <span class="badge">箱ごとにコピペ</span></h2>
+        <p class="sec-note">NovelAIの箱の並びと同じ順です。上から順にコピーして、ベース（ポジティブ → ネガティブ）→ キャラクターごと（ポジティブ → ネガティブ）の箱へ貼ってください。</p>
 
-        <div class="fold neg-fold" id="neg-fold">
-          <button type="button" class="fold-head" aria-expanded="false" data-fold-toggle data-fold-scope="section" data-fold-key="neg">
-            <span class="fold-title">Undesired Content（ネガティブ）</span>
-            <span class="fold-summary" data-sum="neg"></span>
+        <!-- ベース ポジティブ（JSで描画） -->
+        <div id="out-base"></div>
+
+        <!-- ベース ネガティブ -->
+        <div class="out-item">
+          <div class="out-head">
+            <span class="out-step" aria-hidden="true">2</span>
+            <div class="out-title-wrap">
+              <div class="out-title">ベース ネガティブ（除外したい要素）</div>
+              <div class="out-sub">ベースの「除外したい要素」の箱へ</div>
+            </div>
+            <button type="button" class="box-copy-btn sub-btn" id="copy-neg" data-copy-box="neg">コピー</button>
+          </div>
+          <div class="out-box" id="out-neg" aria-label="ネガティブまとめ"></div>
+          <div id="trans-neg"></div>
+        </div>
+
+        <!-- キャラクターごと ポジ／ネガ（人数分をJSで描画） -->
+        <div id="out-chars"></div>
+
+        <!-- 一括（|区切り） -->
+        <div class="fold combined-fold" id="combined-fold">
+          <button type="button" class="fold-head" aria-expanded="false" data-fold-toggle data-fold-scope="section" data-fold-key="combined">
+            <span class="fold-title">一括コピー（|区切り）</span>
+            <span class="fold-summary" id="combined-summary"></span>
             <span class="chev" aria-hidden="true">▾</span>
           </button>
           <div class="fold-body" hidden>
-            <div class="chips" id="neg-presets"></div>
-            <div class="out-box" id="out-neg" style="margin-top:12px; min-height:56px" aria-label="ネガティブまとめ"></div>
-            <button type="button" class="copy-btn sub-btn" id="copy-neg">ネガティブをコピー</button>
-            <label class="fld" for="neg-free">追加したいもの（自由入力・日本語OK）</label>
-            <input type="text" id="neg-free" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" />
+            <p class="combined-note">ベース | キャラ1 | キャラ2… のポジティブだけを1つの文にまとめたものです（ネガティブは含まれません）。キャラの箱が無い状態で貼るとき用です。</p>
+            <div class="out-box" id="out-main" aria-label="一括プロンプトまとめ"></div>
+            <div id="trans-combined"></div>
+            <div class="out-meta"><span id="out-counts"></span><span id="out-char-count"></span></div>
+            <button type="button" class="copy-btn sub-btn" id="copy-main" data-copy-box="combined">一括コピー（|区切り）</button>
           </div>
         </div>
 
@@ -379,7 +445,7 @@
     <div class="sticky-bar">
       <div class="sticky-inner">
         <span class="sticky-info" id="sticky-info">1人</span>
-        <button type="button" class="sticky-copy" id="sticky-copy">まとめをコピー</button>
+        <button type="button" class="sticky-copy" id="sticky-copy">まとめへ ↓</button>
       </div>
     </div>
 
@@ -564,14 +630,24 @@
 
       var NEG_PRESETS = [
         ["標準", "lowres, bad anatomy, bad hands, extra digits, fewer digits, extra limbs, missing limbs, deformed, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
-        ["強め（足も）", "lowres, bad anatomy, bad hands, bad feet, extra digits, fewer digits, extra toes, missing toes, fused toes, extra limbs, missing limbs, deformed, poorly drawn face, poorly drawn hands, long neck, cross-eyed, mutation, duplicate, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
+        ["足の崩れも強く避ける", "lowres, bad anatomy, bad hands, bad feet, extra digits, fewer digits, extra toes, missing toes, fused toes, extra limbs, missing limbs, deformed, poorly drawn face, poorly drawn hands, long neck, cross-eyed, mutation, duplicate, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
         ["なし", ""]
+      ];
+
+      /* キャラごとのネガティブ（既定は指定なし＝空。選んだときだけ入る） */
+      var CHAR_NEG_PRESETS = [
+        ["指定なし", ""],
+        ["標準", "lowres, bad anatomy, bad hands, extra digits, fewer digits, extra limbs, missing limbs, deformed, blurry, worst quality, low quality, jpeg artifacts, watermark, signature, text, username"],
+        ["足の崩れを強く避ける", "bad feet, extra toes, missing toes, fused toes, deformed feet, poorly drawn feet"],
+        ["手の崩れを強く避ける", "bad hands, extra fingers, missing fingers, fused fingers, poorly drawn hands"],
+        ["顔の崩れを強く避ける", "poorly drawn face, deformed face, cross-eyed, asymmetrical eyes"]
       ];
 
       /* ---------- 状態 ---------- */
       function newPerson(mainOpen) {
         var person = {
           gender: "f", name: "", title: "", outfit: "", outfitFree: "", expr: [], exprFree: "", free: "",
+          negPreset: 0, negFree: "",
           sock: { asym: false, coverOn: false,
             builds: { base: newSockBuild(), cover: newSockBuild(),
               leftBase: newSockBuild(), rightBase: newSockBuild(),
@@ -581,7 +657,7 @@
             emphasis: "", emphasisFree: "", free: "" },
           male: { body: "", erect: "", size: "", state: "", free: "" },
           fold: {
-            main: !!mainOpen, outfit: true, expr: false,
+            main: !!mainOpen, outfit: true, expr: false, neg: false,
             sock: true, sock_sole: false, sock_steam: false,
             sock_shoe: false, sock_shoeColor: false, sock_emphasis: false,
             male: true, male_body: false, male_erect: true, male_size: false, male_state: false
@@ -604,8 +680,9 @@
           negPreset: 0, negFree: ""
         };
         ui = {
-          global: true, globalFree: false, neg: false,
-          globalGroups: { pose: true, act: false, comp: false, bg: false, time: false }
+          global: true, globalFree: false, neg: false, combined: false,
+          globalGroups: { pose: true, act: false, comp: false, bg: false, time: false },
+          trans: {}
         };
       }
       resetState();
@@ -703,7 +780,7 @@
       }
       /* 静的な折りたたみ（全体／自由入力・おまけ／ネガティブ）の開閉を ui に合わせる */
       function applyStaticFolds() {
-        [["global-card", ui.global], ["global-free-fold", ui.globalFree], ["neg-fold", ui.neg]]
+        [["global-card", ui.global], ["global-free-fold", ui.globalFree], ["neg-fold", ui.neg], ["combined-fold", ui.combined]]
           .forEach(function (pair) {
             var el = document.getElementById(pair[0]);
             el.classList.toggle("open", !!pair[1]);
@@ -864,6 +941,23 @@
 
         h += '<label class="fld">自由入力（この人物・日本語OK）'
           + '<textarea rows="2" data-text="free" data-idx="' + i + '" placeholder="自由入力（日本語OK）例：ロングヘア、青い目、巨乳">' + esc(p.free) + "</textarea></label>";
+
+        h += '<div class="fold grp-fold' + (p.fold.neg ? " open" : "") + '">'
+          + foldHeadHTML("person", "neg", i, "ネガティブ（除外したい要素）",
+              "person-neg:" + i, charNegSummary(p), p.fold.neg)
+          + '<div class="fold-body"' + (p.fold.neg ? "" : " hidden") + ">"
+          + '<div class="chips" role="group">'
+          + CHAR_NEG_PRESETS.map(function (preset, pi) {
+              return '<button type="button" class="chip" aria-pressed="' + (p.negPreset === pi)
+                + '" data-char-neg="' + pi + '" data-idx="' + i + '">' + esc(preset[0]) + "</button>";
+            }).join("")
+          + "</div>"
+          + '<p class="hint">このキャラの「除外したい要素」に入る分です。ベースのネガティブとは別で、指定なしなら空のままです。</p>'
+          + '<label class="fld free-in">ネガティブの自由入力（日本語OK）'
+          + '<input type="text" data-free-scope="person" data-free-field="negFree" data-idx="' + i + '"'
+          + ' value="' + esc(p.negFree) + '" placeholder="自由入力（日本語OK）例：extra toes, blurry feet" autocomplete="off" /></label>'
+          + "</div></div>";
+
         h += "</div></section>";
         return h;
       }
@@ -1138,11 +1232,342 @@
           return joinTags(parts);
         });
 
-        return { text: [base].concat(chars).join(" | "), counts: counts.join(", ") };
+        return { base: base, chars: chars,
+          text: [base].concat(chars).join(" | "), counts: counts.join(", ") };
       }
 
       function buildNeg() {
         return joinTags([NEG_PRESETS[state.negPreset][1], cleanFree(state.negFree)]);
+      }
+      function buildCharNeg(p) {
+        return joinTags([CHAR_NEG_PRESETS[p.negPreset][1], cleanFree(p.negFree)]);
+      }
+      function charNegSummary(p) {
+        var parts = [];
+        if (p.negPreset) parts.push(CHAR_NEG_PRESETS[p.negPreset][0]);
+        if (cleanFree(p.negFree)) parts.push(cleanFree(p.negFree));
+        return parts.length ? parts.join("・") : "指定なし";
+      }
+
+      /* ---------- 日本語訳（辞書によるタグ単位の翻訳） ---------- */
+      /* ビルダーが出力できる英語タグは全部ここで訳す。自由入力の日本語と、
+         辞書に無い英語（キャラ名・作品名など）はそのまま表示する。 */
+      var TAG_JP = {
+        "masterpiece": "最高傑作級", "best quality": "最高品質", "amazing quality": "素晴らしい品質",
+        "standing": "立っている", "sitting": "座っている", "lying": "横になっている",
+        "all fours": "四つん這い", "presenting soles": "足裏を見せている",
+        "feet toward viewer": "足をこちらに向けている", "spread legs": "開脚している",
+        "hugging knees": "膝を抱えている", "from behind": "後ろから",
+        "looking down at viewer": "こちらを見下ろしている", "looking up at viewer": "こちらを見上げている",
+        "hugging": "抱き合っている", "holding hands": "手をつないでいる", "kissing": "キスしている",
+        "fellatio": "フェラチオ", "handjob": "手コキ", "footjob": "足コキ", "paizuri": "パイズリ",
+        "cunnilingus": "クンニリングス", "missionary": "正常位", "doggystyle": "後背位",
+        "cowgirl position": "騎乗位", "sitting sex": "座位", "standing sex": "立位",
+        "spooning": "側位（スプーン体勢）", "anal sex": "アナルセックス", "creampie": "中出し",
+        "bukkake": "ぶっかけ", "facial": "顔射", "squirting": "潮吹き", "ejaculation": "射精",
+        "full body": "全身", "upper body": "上半身", "close-up": "アップ",
+        "face focus": "顔にピント", "feet focus": "足にピント", "foot focus": "足にピント",
+        "low angle": "ローアングル", "high angle": "ハイアングル", "from side": "横から",
+        "simple background": "シンプルな背景", "white background": "白背景", "indoors": "室内",
+        "bedroom": "寝室", "living room": "リビング", "classroom": "教室", "office": "オフィス",
+        "bathroom": "風呂場", "outdoors": "屋外", "park": "公園", "beach": "海辺",
+        "city street at night": "夜の街路", "japanese inn room": "旅館の部屋",
+        "hotel room": "ホテルの部屋", "on bed": "ベッドの上", "on couch": "ソファの上",
+        "daytime": "昼間", "evening": "夕方", "sunset": "夕日", "night": "夜",
+        "school uniform": "制服", "casual clothes": "私服", "dress": "ワンピース",
+        "maid outfit": "メイド服", "playboy bunny": "バニーガール衣装", "swimsuit": "水着",
+        "lingerie": "下着（ランジェリー）", "nude": "裸", "yukata": "浴衣", "kimono": "着物",
+        "business suit": "スーツ", "evening dress": "ドレス", "pajamas": "パジャマ",
+        "apron": "エプロン", "china dress": "チャイナドレス", "work clothes": "作業着",
+        "boxer shorts": "ボクサーパンツ",
+        "smile": "笑顔", "blush": "赤面", "embarrassed": "恥ずかしそう", "troubled": "困り顔",
+        "crying": "泣いている", "teary eyes": "涙目", "moaning expression": "喘ぎ顔",
+        "ahegao": "アヘ顔", "ecstatic expression": "恍惚とした表情", "angry": "怒っている",
+        "wink": "ウインク", "closed eyes": "目を閉じている", "open mouth": "口を開けている",
+        "tongue out": "舌を出している", "heart-shaped pupils": "ハート目", "sweaty": "汗だく",
+        "trembling": "震えている", "drooling": "よだれを垂らしている",
+        "average build": "普通の体型", "slim": "細身", "muscular": "筋肉質", "chubby": "ぽっちゃり",
+        "heavyset": "恰幅がいい", "large build": "大柄",
+        "flaccid penis": "通常のペニス（勃起していない）", "semi-erect penis": "半勃起のペニス",
+        "erect penis": "勃起したペニス", "fully erect penis": "ガチガチに勃起したペニス",
+        "veiny penis": "血管の浮いたペニス", "small penis": "小さいペニス",
+        "average-sized penis": "普通サイズのペニス", "large penis": "大きいペニス",
+        "huge thick penis": "極太のペニス", "pants pulled down": "ズボンを下ろしている",
+        "fly open": "前を開けている", "open shirt": "シャツをはだけている", "completely nude": "全裸",
+        "girl": "女の子", "boy": "男", "barefoot": "素足", "bare feet": "素足", "no shoes": "靴なし",
+        "layered socks": "靴下の重ね履き", "mismatched socks": "左右で違う靴下",
+        "asymmetrical legwear": "左右非対称のレッグウェア", "smell lines": "匂い線",
+        "one bare foot": "片足は素足", "one sock removed": "片方だけ靴下を脱いでいる",
+        "wiggling toes": "足指を動かしている", "curled toes": "足指をまるめている",
+        "toes pointing down": "つま先を下げている", "showing her toes": "足指を見せている",
+        "showing the sole of one bare foot": "片足の素足の足裏を見せている",
+        "loafers": "ローファー", "sneakers": "スニーカー", "high heels": "パンプス（ハイヒール）",
+        "boots": "ブーツ", "sandals": "サンダル", "mules": "ミュール", "uwabaki": "上履き",
+        "slippers": "スリッパ",
+        "lowres": "低解像度", "bad anatomy": "解剖学的に崩れた体", "bad hands": "崩れた手",
+        "bad feet": "崩れた足", "extra digits": "多すぎる指", "fewer digits": "少なすぎる指",
+        "extra limbs": "多すぎる手足", "missing limbs": "欠けた手足", "deformed": "変形した体",
+        "blurry": "ぼやけている", "worst quality": "最悪の品質", "low quality": "低品質",
+        "jpeg artifacts": "JPEGノイズ", "watermark": "ウォーターマーク", "signature": "署名",
+        "text": "文字", "username": "ユーザー名", "extra toes": "多すぎる足指",
+        "missing toes": "欠けた足指", "fused toes": "くっついた足指",
+        "poorly drawn face": "下手に描かれた顔", "poorly drawn hands": "下手に描かれた手",
+        "poorly drawn feet": "下手に描かれた足", "deformed feet": "変形した足",
+        "deformed face": "変形した顔", "long neck": "長すぎる首", "cross-eyed": "寄り目",
+        "mutation": "突然変異のような崩れ", "duplicate": "重複した人物",
+        "extra fingers": "多すぎる手指", "missing fingers": "欠けた手指",
+        "fused fingers": "くっついた手指", "asymmetrical eyes": "左右非対称な目"
+      };
+      /* 色：[そのままの名前, 名詞に付く形] */
+      var COLOR_JP = {
+        "white": ["白", "白い"], "black": ["黒", "黒い"], "grey": ["グレー", "グレーの"],
+        "navy blue": ["紺色", "紺色の"], "brown": ["茶色", "茶色の"], "pink": ["ピンク", "ピンクの"],
+        "red": ["赤", "赤い"], "blue": ["青", "青い"], "light blue": ["水色", "水色の"],
+        "green": ["緑", "緑の"], "yellow": ["黄色", "黄色い"], "purple": ["紫", "紫の"],
+        "beige": ["ベージュ", "ベージュの"], "skin-colored": ["肌色", "肌色の"],
+        "orange": ["オレンジ色", "オレンジ色の"], "wine red": ["ワインレッド", "ワインレッドの"]
+      };
+      var COLOR_KEYS = Object.keys(COLOR_JP).sort(function (a, b) { return b.length - a.length; });
+      /* 靴下の丈（名詞） */
+      var GARMENT_JP = {
+        "invisible foot-cover socks": "フットカバー", "no-show socks": "ノーショウソックス",
+        "ankle socks": "アンクルソックス", "crew socks": "クルーソックス",
+        "knee-high socks": "ハイソックス", "thighhighs": "サイハイ",
+        "pantyhose": "パンスト", "tights": "タイツ", "socks": "靴下", "bare feet": "素足"
+      };
+      var GARMENT_KEYS = Object.keys(GARMENT_JP).sort(function (a, b) { return b.length - a.length; });
+      /* 柄・質感（名詞に付く形） */
+      var SOCK_ADJ_JP = {
+        "plain": "無地の", "striped": "ボーダーの", "polka-dot": "水玉柄の", "plaid": "チェック柄の",
+        "vertical-striped": "縦縞の", "lace": "レースの", "ribbed": "リブ編みの",
+        "cable-knit": "ケーブル編みの", "frilled": "フリル付きの", "ribbon-decorated": "リボン付きの",
+        "cat-ear": "猫耳付きの", "heart-patterned": "ハート柄の", "star-patterned": "星柄の",
+        "floral": "花柄の", "argyle": "アーガイル柄の", "houndstooth": "千鳥格子の",
+        "openwork-knit": "透かし編みの",
+        "cotton": "綿の", "sheer": "透け感のある", "glossy": "光沢のある", "matte": "マットな",
+        "thick opaque": "厚手で不透明な", "thin": "薄手の", "fluffy": "ふわふわの",
+        "fishnet": "網の", "silk": "シルクの", "wool": "ウールの", "nylon": "ナイロンの",
+        "velvet": "ベロアの"
+      };
+      var TRIM_JP = {
+        "lace trim": "レースの縁飾り", "frilled trim": "フリルの縁飾り", "ribbon": "リボン",
+        "pom-poms": "ポンポン", "small bells": "小さな鈴", "charms": "チャーム",
+        "embroidery": "刺繍", "small embroidered motif": "小さな刺繍モチーフ", "bunny ears": "うさ耳"
+      };
+      var SHOE_JP = {
+        "loafers": "ローファー", "sneakers": "スニーカー", "high heels": "パンプス（ハイヒール）",
+        "boots": "ブーツ", "sandals": "サンダル", "mules": "ミュール", "uwabaki": "上履き",
+        "slippers": "スリッパ"
+      };
+
+      /* 靴下の名詞句（例: white and red horizontal striped ribbed ankle socks）を訳す。
+         訳せなければ null（呼び出し側で元の英語をそのまま出す） */
+      function translateSockNP(s) {
+        if (s === "her socks") return "靴下";
+        var m = s.match(/^(.+) with (.+) toes and heels$/);
+        if (m && COLOR_JP[m[2]]) {
+          var base1 = translateSockNP(m[1]);
+          return base1 ? base1 + "（つま先とかかとは" + COLOR_JP[m[2]][0] + "）" : null;
+        }
+        m = s.match(/^(.+) with (.+) cuffs$/);
+        if (m && COLOR_JP[m[2]]) {
+          var base2 = translateSockNP(m[1]);
+          return base2 ? base2 + "（口ゴムは" + COLOR_JP[m[2]][0] + "）" : null;
+        }
+        var garment = null, rest = "";
+        for (var i = 0; i < GARMENT_KEYS.length; i++) {
+          var g = GARMENT_KEYS[i];
+          if (s === g) { garment = g; rest = ""; break; }
+          if (s.length > g.length + 1 && s.slice(s.length - g.length - 1) === " " + g) {
+            garment = g; rest = s.slice(0, s.length - g.length - 1); break;
+          }
+        }
+        if (!garment) return null;
+        var parts = [];
+        if (rest) {
+          /* 2色ボーダー: X and Y horizontal striped ... */
+          var border = null;
+          for (var a = 0; a < COLOR_KEYS.length && !border; a++) {
+            for (var b = 0; b < COLOR_KEYS.length; b++) {
+              var head = COLOR_KEYS[a] + " and " + COLOR_KEYS[b] + " horizontal striped";
+              if (rest === head || rest.indexOf(head + " ") === 0) {
+                border = { c1: COLOR_KEYS[a], c2: COLOR_KEYS[b],
+                  tail: rest.slice(head.length).trim() };
+                break;
+              }
+            }
+          }
+          if (border) {
+            parts.push(COLOR_JP[border.c1][0] + "と" + COLOR_JP[border.c2][0] + "の横縞の");
+            rest = border.tail;
+          } else {
+            for (var c = 0; c < COLOR_KEYS.length; c++) {
+              var col = COLOR_KEYS[c];
+              if (rest === col || rest.indexOf(col + " ") === 0) {
+                parts.push(COLOR_JP[col][1]);
+                rest = rest.slice(col.length).trim();
+                break;
+              }
+            }
+          }
+          while (rest) {
+            var token;
+            if (rest === "thick opaque" || rest.indexOf("thick opaque ") === 0) token = "thick opaque";
+            else token = rest.split(" ")[0];
+            if (!SOCK_ADJ_JP[token]) return null;
+            parts.push(SOCK_ADJ_JP[token]);
+            rest = rest.slice(token.length).trim();
+          }
+        }
+        return parts.join("") + GARMENT_JP[garment];
+      }
+
+      function sideJP(side) { return side === "left" ? "左" : "右"; }
+      /* 「NPを履いた左足」／素足なら「左足の素足」 */
+      function wornFoot(rawNP, side) {
+        if (rawNP === "bare feet") return sideJP(side) + "足の素足";
+        var np = translateSockNP(rawNP);
+        return np ? np + "を履いた" + sideJP(side) + "足" : null;
+      }
+
+      /* 文の形をしたタグ（靴下まわり）を訳す。訳せなければ null */
+      function translateSentence(s) {
+        var m, np, foot;
+        if ((m = s.match(/^wearing (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "を履いている";
+        if ((m = s.match(/^(left|right) foot wearing (.+)$/)) && (np = translateSockNP(m[2])))
+          return sideJP(m[1]) + "足に" + np + "を履いている";
+        if ((m = s.match(/^(left|right) foot barefoot$/)))
+          return sideJP(m[1]) + "足は素足";
+        if ((m = s.match(/^(.+) worn over (.+)$/))) {
+          var over = translateSockNP(m[1]), under = translateSockNP(m[2]);
+          if (over && under) return under + "の上に" + over + "を重ね履きしている";
+        }
+        if ((m = s.match(/^showing the soles of her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の両足裏を見せている";
+        if ((m = s.match(/^showing the sole of her (left|right) foot in (.+)$/)) && (foot = wornFoot(m[2], m[1])))
+          return foot + "の足裏を見せている";
+        if ((m = s.match(/^showing the sole of one foot in (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "を履いた片足の足裏を見せている";
+        if ((m = s.match(/^close-up of the soles of her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の足裏のアップ";
+        if ((m = s.match(/^close-up of the sole of her (left|right) foot in (.+)$/)) && (foot = wornFoot(m[2], m[1])))
+          return foot + "の足裏のアップ";
+        if ((m = s.match(/^soles of her (.+) pressed against the viewer$/)) && (np = translateSockNP(m[1])))
+          return np + "の足裏をこちらに押し付けている";
+        if ((m = s.match(/^sole of her (left|right) foot in (.+) pressed against the viewer$/)) && (foot = wornFoot(m[2], m[1])))
+          return foot + "の足裏をこちらに押し付けている";
+        if ((m = s.match(/^showing the toes of her (left|right) foot in (.+)$/)) && (foot = wornFoot(m[2], m[1])))
+          return foot + "の足指を見せている";
+        if ((m = s.match(/^showing her toes in (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "を履いた足指を見せている";
+        if ((m = s.match(/^showing the heels of her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "のかかとを見せている";
+        if ((m = s.match(/^showing the heel of her (left|right) foot in (.+)$/)) && (foot = wornFoot(m[2], m[1])))
+          return foot + "のかかとを見せている";
+        if ((m = s.match(/^toe shape visible through her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "越しに足指の形が見える";
+        if ((m = s.match(/^wiggling toes inside her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の中で足指を動かしている";
+        if ((m = s.match(/^toes pointing down in her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の中でつま先を下げている";
+        if ((m = s.match(/^toes curled inside her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の中で足指をまるめている";
+        if ((m = s.match(/^strong smell from her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "から強い匂いがする";
+        if ((m = s.match(/^dirty soles of her (.+)$/)) && (np = translateSockNP(m[1])))
+          return np + "の足裏が汚れている";
+        if ((m = s.match(/^one leg of her (.+) removed$/)) && (np = translateSockNP(m[1])))
+          return np + "の片脚分を脱いでいる";
+        if ((m = s.match(/^(faint |thick |dense clouds of )?steam rising from her (.+)$/))
+            && (np = translateSockNP(m[2]))) {
+          var level = m[1] === "faint " ? "少し" : m[1] === "thick " ? "濃く"
+            : m[1] ? "もうもうと" : "";
+          return np + "から" + level + "蒸気が上がっている";
+        }
+        var stateHeads = [
+          ["brand-new clean ", "新品できれいな"], ["sweaty ", "汗ばんだ"], ["damp ", "湿った"],
+          ["torn ", "破れた"], ["slouching ", "ずり落ちた"], ["loose stretched ", "伸びてゆるくなった"],
+          ["frayed ", "ほつれた"], ["partially removed ", "脱ぎかけの"]
+        ];
+        for (var i = 0; i < stateHeads.length; i++) {
+          if (s.indexOf(stateHeads[i][0]) === 0
+              && (np = translateSockNP(s.slice(stateHeads[i][0].length))))
+            return stateHeads[i][1] + np;
+        }
+        if ((m = s.match(/^(.+) on her (.+)$/)) && TRIM_JP[m[1]]
+            && (np = translateSockNP(m[2])))
+          return np + "に" + TRIM_JP[m[1]] + "が付いている";
+        /* 色＋靴（例: black loafers） */
+        for (var c = 0; c < COLOR_KEYS.length; c++) {
+          var col = COLOR_KEYS[c];
+          if (s.indexOf(col + " ") === 0 && SHOE_JP[s.slice(col.length + 1)])
+            return COLOR_JP[col][1] + SHOE_JP[s.slice(col.length + 1)];
+        }
+        return translateSockNP(s);
+      }
+
+      function translateCore(s) {
+        if (/[ぁ-んァ-ヶ一-龠]/.test(s)) return s; /* 日本語の自由入力はそのまま */
+        if (TAG_JP[s]) return TAG_JP[s];
+        var m = s.match(/^(\d+)(girls?|boys?)$/);
+        if (m) return (m[2].indexOf("girl") === 0 ? "女の子" : "男") + m[1] + "人";
+        /* 末尾の「左足／右足に」指定を外して訳し、後ろに付ける */
+        var side = s.match(/^(.+) on her (left|right) foot$/);
+        if (side) {
+          var core = translateCore(side[1]);
+          return core + "（" + sideJP(side[2]) + "足）";
+        }
+        return translateSentence(s) || s; /* 辞書に無い英語はそのまま */
+      }
+
+      function translateChunk(raw) {
+        var s = raw.trim(), note = "", m;
+        if ((m = s.match(/^\{\{([\s\S]*)\}\}$/))) { s = m[1]; note = "（強く強調）"; }
+        else if ((m = s.match(/^\{([\s\S]*)\}$/))) { s = m[1]; note = "（強調）"; }
+        else if ((m = s.match(/^(\d+(?:\.\d+)?)::([\s\S]*)::$/))) {
+          note = "（" + m[1] + "倍強調）"; s = m[2];
+        }
+        /* 強調の中にカンマ入りの文が入っている場合は中身を分けて訳す */
+        var body = s.indexOf(",") >= 0 ? translatePrompt(s) : translateCore(s.trim());
+        return body + note;
+      }
+
+      /* カンマで分ける。ただし強調 { } と 数値:: :: の中のカンマでは分けない */
+      function splitTags(text) {
+        var parts = [], depth = 0, emph = false, start = 0;
+        for (var i = 0; i < text.length; i++) {
+          if (text.substr(i, 2) === "::") { emph = !emph; i++; continue; }
+          var ch = text[i];
+          if (ch === "{") depth++;
+          else if (ch === "}") depth = Math.max(0, depth - 1);
+          else if (ch === "," && depth === 0 && !emph) {
+            parts.push(text.slice(start, i)); start = i + 1;
+          }
+        }
+        parts.push(text.slice(start));
+        return parts.map(function (p) { return p.trim(); })
+          .filter(function (p) { return p; });
+      }
+
+      function translatePrompt(text) {
+        if (!text || !text.trim()) return "";
+        return text.split(" | ").map(function (seg) {
+          return splitTags(seg).map(translateChunk).join("、");
+        }).join(" | ");
+      }
+
+      /* 出力の箱の下に付ける日本語訳の折りたたみ（空の箱では出さない） */
+      function transFoldHTML(key, text) {
+        if (!text) return "";
+        var open = !!ui.trans[key];
+        return '<div class="fold trans-fold' + (open ? " open" : "") + '">'
+          + '<button type="button" class="fold-head" aria-expanded="' + open + '"'
+          + ' data-fold-toggle data-fold-scope="trans" data-fold-key="' + esc(key) + '">'
+          + '<span class="fold-title">日本語訳</span><span class="fold-summary"></span>'
+          + '<span class="chev" aria-hidden="true">▾</span></button>'
+          + '<div class="fold-body trans-body"' + (open ? "" : " hidden") + ">"
+          + esc(translatePrompt(text)) + "</div></div>";
       }
 
       /* ---------- 見出しの要約 ---------- */
@@ -1151,6 +1576,7 @@
         trim: SOCK_TRIM, state: SOCK_STATE, sole: SOCK_SOLE, steam: SOCK_STEAM,
         shoe: SHOE, shoeColor: SHOE_COLOR, emphasis: SOCK_EMPH };
       var SOCK_MULTI_FIELDS = { pattern: 1, material: 1, trim: 1, state: 1, sole: 1 };
+      var MALE_OPTS = { body: MALE_BODY, erect: MALE_ERECT, size: MALE_SIZE, state: MALE_STATE };
 
       function buildSummary(b) {
         var parts = [];
@@ -1227,6 +1653,7 @@
         var sub = p.gender === "f" ? sockSummary(p) : maleSummary(p);
         if (sub !== "未選択") parts.push(sub);
         if (cleanFree(p.free)) parts.push(cleanFree(p.free));
+        if (charNegSummary(p) !== "指定なし") parts.push("除外：" + charNegSummary(p));
         return parts.length > 1 ? parts.join("・") : parts[0] + "・未選択";
       }
       function globalSummary() {
@@ -1259,6 +1686,8 @@
                   state.global[g.field + "Free"]);
               }
             });
+          } else if (seg[0] === "person-neg") {
+            if (state.people[+seg[1]]) text = charNegSummary(state.people[+seg[1]]);
           } else if (seg[0] === "person") {
             if (state.people[+seg[1]]) text = personSummary(state.people[+seg[1]]);
           } else if (seg[0] === "person-group") {
@@ -1288,16 +1717,54 @@
         });
       }
 
-      var currentMain = "", currentNeg = "";
+      var currentMain = "", currentNeg = "", currentBase = "", currentChars = [], currentCharNegs = [];
+      /* ベース／キャラクターの箱を描画する（NovelAIの箱の並び順：ポジ→ネガ） */
+      function renderOutputBoxes() {
+        function item(step, title, sub, text, copyKey, isNeg) {
+          return '<div class="out-item">'
+            + '<div class="out-head"><span class="out-step" aria-hidden="true">' + step + "</span>"
+            + '<div class="out-title-wrap"><div class="out-title">' + esc(title) + "</div>"
+            + '<div class="out-sub">' + esc(sub) + "</div></div>"
+            + '<button type="button" class="box-copy-btn' + (isNeg ? " sub-btn" : "") + '"'
+            + ' data-copy-box="' + copyKey + '"' + (text ? "" : " disabled") + ">コピー</button></div>"
+            + '<div class="out-box" aria-label="' + esc(title) + '">'
+            + esc(text || "（なし）") + "</div>"
+            + transFoldHTML(copyKey, text) + "</div>";
+        }
+        document.getElementById("out-base").innerHTML =
+          item(1, "ベース ポジティブ", "全体の箱へ（人数・ポーズ・行為・背景など）", currentBase, "base", false);
+        var h = "";
+        currentChars.forEach(function (text, i) {
+          var p = state.people[i];
+          var name = cleanFree(p.name) || cleanFree(p.title);
+          var who = "キャラクター" + (i + 1)
+            + "（" + (p.gender === "f" ? "♀ 女" : "♂ 男") + (name ? "・" + name : "") + "）";
+          h += item(i * 2 + 3, who + " ポジティブ",
+            "キャラクター" + (i + 1) + "の「プロンプト」タブへ", text, "char:" + i, false);
+          h += item(i * 2 + 4, who + " ネガティブ（除外したい要素）",
+            "キャラクター" + (i + 1) + "の「除外したい要素」タブへ",
+            currentCharNegs[i], "charneg:" + i, true);
+        });
+        document.getElementById("out-chars").innerHTML = h;
+      }
       function updateOutput() {
         var r = buildMain();
+        currentBase = r.base;
+        currentChars = r.chars;
+        currentCharNegs = state.people.map(buildCharNeg);
         currentMain = r.text;
         currentNeg = buildNeg();
+        renderOutputBoxes();
+        document.getElementById("out-neg").textContent = currentNeg || "（なし）";
+        document.getElementById("trans-neg").innerHTML = transFoldHTML("neg", currentNeg);
+        document.getElementById("copy-neg").disabled = !currentNeg;
         document.getElementById("out-main").innerHTML =
           esc(currentMain).replace(/ \| /g, ' <span class="sep">|</span> ');
-        document.getElementById("out-neg").textContent = currentNeg || "（なし）";
+        document.getElementById("trans-combined").innerHTML = transFoldHTML("combined", currentMain);
+        document.getElementById("combined-summary").textContent =
+          r.counts + " ・ " + currentMain.length + "文字";
         document.getElementById("out-counts").textContent = r.counts;
-        document.getElementById("out-chars").textContent = currentMain.length + "文字";
+        document.getElementById("out-char-count").textContent = currentMain.length + "文字";
         document.getElementById("sticky-info").textContent =
           state.people.length + "人 ・ " + r.counts;
         updateSummaries();
@@ -1312,8 +1779,23 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
       }
-      function copyText(text, label) {
-        function done() { toast(label + "をコピーしました"); }
+      function copyText(text, label, btn) {
+        function done() {
+          toast(label + "をコピーしました");
+          if (btn && btn.isConnected) {
+            var orig = btn.dataset.origLabel || btn.textContent;
+            btn.dataset.origLabel = orig;
+            btn.textContent = "コピー済み ✓";
+            btn.classList.add("copied");
+            clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(function () {
+              if (btn.isConnected) {
+                btn.textContent = orig;
+                btn.classList.remove("copied");
+              }
+            }, 1800);
+          }
+        }
         function fallback() {
           var ta = document.createElement("textarea");
           ta.value = text;
@@ -1335,12 +1817,35 @@
         if (fh) {
           var fScope = fh.dataset.foldScope, fKey = fh.dataset.foldKey, fIdx = +fh.dataset.idx, open;
           if (fScope === "section") { ui[fKey] = !ui[fKey]; open = ui[fKey]; }
+          else if (fScope === "trans") { ui.trans[fKey] = !ui.trans[fKey]; open = ui.trans[fKey]; }
           else if (fScope === "global-group") { ui.globalGroups[fKey] = !ui.globalGroups[fKey]; open = ui.globalGroups[fKey]; }
           else { var fp = state.people[fIdx]; fp.fold[fKey] = !fp.fold[fKey]; open = fp.fold[fKey]; }
           var foldEl = fh.closest(".fold");
           foldEl.classList.toggle("open", open);
           fh.setAttribute("aria-expanded", open);
           foldEl.querySelector(":scope > .fold-body").hidden = !open;
+          return;
+        }
+
+        var copyBtn = e.target.closest("[data-copy-box]");
+        if (copyBtn) {
+          var key = copyBtn.dataset.copyBox, seg = key.split(":");
+          if (key === "base") copyText(currentBase, "ベース ポジティブ", copyBtn);
+          else if (key === "neg") copyText(currentNeg, "ベース ネガティブ", copyBtn);
+          else if (key === "combined") copyText(currentMain, "一括（|区切り）", copyBtn);
+          else if (seg[0] === "char") copyText(currentChars[+seg[1]], "キャラクター" + (+seg[1] + 1) + " ポジティブ", copyBtn);
+          else if (seg[0] === "charneg") copyText(currentCharNegs[+seg[1]], "キャラクター" + (+seg[1] + 1) + " ネガティブ", copyBtn);
+          return;
+        }
+
+        var charNeg = e.target.closest("[data-char-neg]");
+        if (charNeg) {
+          var cnp = state.people[+charNeg.dataset.idx];
+          cnp.negPreset = +charNeg.dataset.charNeg;
+          charNeg.parentElement.querySelectorAll("[data-char-neg]").forEach(function (c) {
+            c.setAttribute("aria-pressed", +c.dataset.charNeg === cnp.negPreset);
+          });
+          updateOutput();
           return;
         }
 
@@ -1449,7 +1954,7 @@
       });
 
       function setAllFolds(open) {
-        ui.global = open; ui.globalFree = open; ui.neg = open;
+        ui.global = open; ui.globalFree = open; ui.neg = open; ui.combined = open;
         Object.keys(ui.globalGroups).forEach(function (k) { ui.globalGroups[k] = open; });
         state.people.forEach(function (pp) {
           Object.keys(pp.fold).forEach(function (k) { pp.fold[k] = open; });
@@ -1468,9 +1973,9 @@
         cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
-      document.getElementById("copy-main").addEventListener("click", function () { copyText(currentMain, "まとめ"); });
-      document.getElementById("sticky-copy").addEventListener("click", function () { copyText(currentMain, "まとめ"); });
-      document.getElementById("copy-neg").addEventListener("click", function () { copyText(currentNeg, "ネガティブ"); });
+      document.getElementById("sticky-copy").addEventListener("click", function () {
+        document.getElementById("output-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
 
       var modal = document.getElementById("modal-wrap");
       document.getElementById("clear-all").addEventListener("click", function () { modal.classList.add("open"); });
