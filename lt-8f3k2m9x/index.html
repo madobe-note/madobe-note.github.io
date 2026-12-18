@@ -704,13 +704,23 @@ function drawLayer(l,forSave){
     const cols=String(l.text).split("\n");
     const colW=l.size*(l.lineHeight||1.25);
     cols.forEach((col,ci)=>{
-      const chars=[...col];
+      // 半角ピリオドの連続（.../..）もリーダーとして1マスにまとめる
+      const chars=[...col], toks=[];
+      for(let i=0;i<chars.length;){
+        if(chars[i]==="."){
+          let n=0; while(i<chars.length&&chars[i]==="."){ n++; i++; }
+          while(n>=3){ toks.push({dots:3}); n-=3; }
+          if(n===2) toks.push({dots:2});
+          else if(n===1) toks.push({ch:"."});
+        }else{ toks.push({ch:chars[i]}); i++; }
+      }
       const x=(cols.length-1)/2*colW-ci*colW;
-      chars.forEach((ch,ri)=>{
-        const y=(ri-(chars.length-1)/2)*l.size*1.08;
-        if(ch==="…"||ch==="⋯") drawVerticalDots(3,x,y);
-        else if(ch==="‥") drawVerticalDots(2,x,y);
-        else drawText(ch,x,y);
+      toks.forEach((tk,ri)=>{
+        const y=(ri-(toks.length-1)/2)*l.size*1.08;
+        if(tk.dots) drawVerticalDots(tk.dots,x,y);
+        else if(tk.ch==="…"||tk.ch==="⋯") drawVerticalDots(3,x,y);
+        else if(tk.ch==="‥") drawVerticalDots(2,x,y);
+        else drawText(tk.ch,x,y);
       });
     });
   }else{
