@@ -686,13 +686,32 @@ function drawLayer(l,forSave){
     if(l.strokeWidth>0){ ctx.lineWidth=l.strokeWidth; ctx.strokeStyle=l.strokeColor; ctx.strokeText(t,x,y); }
     ctx.fillStyle=l.color; ctx.fillText(t,x,y);
   };
+  // 縦書きのリーダー（…/‥）は字形のままでは横向き・左右寄りになるため、
+  // 列の真ん中に点が縦に並ぶよう手描きする（フォント差の影響を受けない形）
+  const drawVerticalDots=(n,x,y)=>{
+    const r=l.size*(l.bold?0.075:0.065), gap=l.size*0.34;
+    for(let i=0;i<n;i++){
+      const cy=y+(i-(n-1)/2)*gap;
+      if(l.strokeWidth>0){
+        ctx.beginPath(); ctx.arc(x,cy,r+l.strokeWidth/2,0,Math.PI*2);
+        ctx.fillStyle=l.strokeColor; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(x,cy,r,0,Math.PI*2);
+      ctx.fillStyle=l.color; ctx.fill();
+    }
+  };
   if(l.vertical){
     const cols=String(l.text).split("\n");
     const colW=l.size*(l.lineHeight||1.25);
     cols.forEach((col,ci)=>{
       const chars=[...col];
       const x=(cols.length-1)/2*colW-ci*colW;
-      chars.forEach((ch,ri)=>drawText(ch,x,(ri-(chars.length-1)/2)*l.size*1.08));
+      chars.forEach((ch,ri)=>{
+        const y=(ri-(chars.length-1)/2)*l.size*1.08;
+        if(ch==="…"||ch==="⋯") drawVerticalDots(3,x,y);
+        else if(ch==="‥") drawVerticalDots(2,x,y);
+        else drawText(ch,x,y);
+      });
     });
   }else{
     const maxW=shape.kind!=="none"?l.w*0.82:canvas.width*0.92;
